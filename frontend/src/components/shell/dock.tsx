@@ -38,7 +38,7 @@ export function Dock() {
       <span
         ref={marker}
         aria-hidden
-        className="absolute top-0 left-0 rounded-md border-[1.5px] border-cyan transition-[transform,width] duration-400 ease-swiss before:absolute before:inset-0.5 before:rounded-xs before:bg-plate"
+        className="absolute top-0 left-0 rounded-md border-[1.5px] border-cyan transition-[transform,width] duration-550 ease-swiss before:absolute before:inset-0.5 before:rounded-xs before:bg-plate"
       />
       {navItems.map(({ href, label, icon: Icon }) => {
         const open = isOpen(href, pathname);

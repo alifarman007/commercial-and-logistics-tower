@@ -25,24 +25,22 @@
   --color-dim: #8fa2b3;
   --color-menu: #93a5b5;
   --color-cyan: #23dafc; /* the only accent */
-  --color-cyan-light: #7be9fd; /* hover on cyan buttons */
+  --color-cyan-light: #7be9fd;
   --color-on-cyan: #032029;
-  /* Green and red are only for the state of a run. The tints are the quiet fills behind them. */
-  --color-ok: #5fce8f;
+  --color-ok: #63e08f; /* green and red are only for the state of a run */
   --color-on-ok: #06210f;
-  --color-ok-tint: #0e2a26;
-  --color-stop: #f47c6f;
-  --color-stop-tint: #2c1a20;
+  --color-stop: #ff6f61;
   --color-on-stop: #2a0804;
+  --color-stop-soft: #ffb3aa;
 
   /* Small text has a floor, so it stays readable on small laptops. */
-  --text-micro: max(0.8125rem, 11px);
+  --text-micro: max(0.8125rem, 10.5px);
   --text-micro--line-height: 1.35;
-  --text-small: max(0.9375rem, 12px);
+  --text-small: max(0.9375rem, 11.5px);
   --text-small--line-height: 1.4;
   --text-body: 1rem;
   --text-body--line-height: 1.5;
-  --text-lead: 1.125rem;
+  --text-lead: 1.1875rem;
   --text-lead--line-height: 1.5;
 
   --radius-*: initial;
@@ -55,45 +53,33 @@
 
   --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* ---------- Motion ----------
-     Entrances are short and play once. Only live things repeat, and they stop with Live monitoring. */
-  --animate-title: title 700ms var(--ease-swiss) backwards;
-  --animate-rise: rise 380ms var(--ease-swiss) backwards;
-  --animate-slide: slide 380ms var(--ease-swiss) backwards;
-  --animate-line: line 360ms var(--ease-swiss) backwards;
+  --animate-letter: letter 900ms var(--ease-swiss) backwards;
+  --animate-rise: rise 520ms var(--ease-swiss) backwards;
   --animate-ride: ride 11s cubic-bezier(0.6, 0, 0.3, 1) infinite;
-  --animate-beat: beat 2.6s ease-out infinite;
-  --animate-call: call 2.6s ease-out infinite;
-  --animate-crane-trolley: crane-trolley 20s ease-in-out infinite;
-  --animate-crane-hoist: crane-hoist 20s ease-in-out infinite;
-  --animate-crane-cargo: crane-cargo 20s ease-in-out infinite;
-  --animate-water: water 7s ease-in-out infinite alternate;
+  --animate-beat: beat 2.4s ease-out infinite;
+  --animate-ping-once: ping-ring 2.2s ease-out infinite;
+  --animate-blink: blink 6s infinite;
+  --animate-unfold: unfold 480ms var(--ease-swiss);
+  --animate-reveal-left: reveal-left 760ms var(--ease-swiss);
+  --animate-reveal-top: reveal-top 760ms var(--ease-swiss);
+  --animate-doc-in: doc-in 800ms var(--ease-swiss);
+  --animate-ring-bell: ring-bell 700ms ease-out;
+  --animate-pop: pop 420ms var(--ease-swiss);
+  --animate-grow: grow 700ms var(--ease-swiss) backwards;
 
-  /* a page title opens from narrow to wide */
-  @keyframes title {
+  @keyframes letter {
     from {
-      font-stretch: 84%;
+      font-stretch: 75%;
+      font-weight: 260;
       opacity: 0;
     }
   }
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(0.5rem);
+      transform: translateY(0.875rem);
     }
   }
-  @keyframes slide {
-    from {
-      opacity: 0;
-      transform: translateX(-0.75rem);
-    }
-  }
-  @keyframes line {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  /* the container on the line under the logo */
   @keyframes ride {
     0%,
     6%,
@@ -109,104 +95,98 @@
   @keyframes beat {
     0% {
       transform: none;
-      opacity: 0.5;
+      opacity: 0.55;
     }
     70%,
     100% {
-      transform: scale(2.3);
+      transform: scale(2.6);
       opacity: 0;
     }
   }
-  /* around a stopped step */
-  @keyframes call {
+  @keyframes ping-ring {
     0% {
       transform: none;
-      opacity: 0.8;
+      opacity: 0.9;
     }
-    60%,
+    70%,
     100% {
-      transform: scale(1.38);
+      transform: scale(1.5);
       opacity: 0;
     }
   }
-
-  /* The crane on Home, in units of its drawing: lift from the ship, cross over, put down, go back. */
-  @keyframes crane-trolley {
+  @keyframes blink {
     0%,
-    20% {
-      transform: none;
-    }
-    44%,
-    76% {
-      transform: translateX(338px);
-    }
-    91%,
+    95.5%,
     100% {
       transform: none;
     }
-  }
-  @keyframes crane-hoist {
-    0%,
-    4%,
-    100% {
-      transform: none;
-    }
-    20%,
-    44% {
-      transform: translateY(-116px);
-    }
-    60%,
-    64% {
-      transform: translateY(60px);
-    }
-    76%,
-    90% {
-      transform: translateY(-116px);
+    97.5% {
+      transform: scaleY(0.08);
     }
   }
-  @keyframes crane-cargo {
-    0%,
-    4%,
-    100% {
-      transform: none;
-      opacity: 1;
+  @keyframes unfold {
+    from {
+      clip-path: inset(0 0 100% 55% round 0.75rem);
     }
-    20% {
-      transform: translateY(-116px);
-    }
-    44% {
-      transform: translate(338px, -116px);
-    }
-    60%,
-    80% {
-      transform: translate(338px, 60px);
-      opacity: 1;
-    }
-    86% {
-      transform: translate(338px, 60px);
-      opacity: 0;
-    }
-    86.01%,
-    88% {
-      transform: none;
-      opacity: 0;
-    }
-    94% {
-      transform: none;
-      opacity: 1;
-    }
-  }
-  @keyframes water {
     to {
-      transform: translateX(14px);
+      clip-path: inset(0 0 0 0 round 0.75rem);
+    }
+  }
+  @keyframes reveal-left {
+    from {
+      clip-path: circle(0% at 0% 50%);
+    }
+    to {
+      clip-path: circle(150% at 0% 50%);
+    }
+  }
+  @keyframes reveal-top {
+    from {
+      clip-path: circle(0% at 50% 0%);
+    }
+    to {
+      clip-path: circle(150% at 50% 0%);
+    }
+  }
+  @keyframes doc-in {
+    from {
+      opacity: 0;
+      transform: translateX(4.5rem);
+    }
+  }
+  @keyframes ring-bell {
+    20% {
+      transform: rotate(16deg);
+    }
+    40% {
+      transform: rotate(-13deg);
+    }
+    60% {
+      transform: rotate(9deg);
+    }
+    80% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+    }
+    60% {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
 }
 
 @theme inline {
   --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-martian), "Arial Black", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* `paused:` styles apply while Live monitoring is paused. */
@@ -275,16 +255,9 @@
   line-height: 1.08;
 }
 
-/* A bordered surface. Tables, lists and details all sit on it. */
-@utility card {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-panel);
-}
-
 /* Left and right margin of every page. */
 @utility page-x {
-  padding-inline: clamp(1.125rem, 3vw, 3rem);
+  padding-inline: clamp(1.125rem, 4.2vw, 4rem);
 }
 
 /* ---------- Menu ----------
@@ -297,7 +270,7 @@
     y: 1px;
     width: calc(100% - 2px);
     height: calc(100% - 2px);
-    rx: 0.5rem;
+    rx: 0.5625rem;
     fill: none;
     stroke: var(--color-cyan);
     stroke-width: 1.5;
@@ -305,9 +278,9 @@
     stroke-dasharray: 0 1;
     stroke-dashoffset: -0.955;
     transition:
-      stroke-dasharray 500ms var(--ease-swiss),
-      stroke-dashoffset 500ms var(--ease-swiss),
-      stroke-opacity 200ms;
+      stroke-dasharray 700ms var(--ease-swiss),
+      stroke-dashoffset 700ms var(--ease-swiss),
+      stroke-opacity 300ms;
   }
 
   @media (hover: hover) {

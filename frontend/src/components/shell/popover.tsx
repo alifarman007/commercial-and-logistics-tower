@@ -70,7 +70,7 @@ export function Popover({
           "absolute z-10 rounded-xl bg-raised p-2.5 shadow-[0_30px_60px_-16px_#000c] inset-ring inset-ring-[#2b3f53]",
           place === "above"
             ? "inset-x-0 bottom-full mb-2 animate-rise"
-            : "top-full right-3 mt-2 w-[calc(100vw-1.5rem)] animate-rise sm:right-0 sm:w-85",
+            : "top-full right-3 mt-2 w-[calc(100vw-1.5rem)] animate-unfold sm:right-0 sm:w-85",
         )}
       >
         {open && children(close)}

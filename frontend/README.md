@@ -24,13 +24,14 @@ No environment variables are needed yet.
 
 ## Stack
 
-|           |                                                                                                                                                      |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework | Next.js 16.5.3 (App Router), React 19.3.1                                                                                                            |
-| Language  | TypeScript, strict                                                                                                                                   |
-| Styling   | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                                       |
-| Icons     | lucide-react                                                                                                                                         |
-| Fonts     | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels and log times). All three are in the repo, nothing loads from outside |
+|            |                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework  | Next.js 16.5.3 (App Router), React 19.3.1                                                                                              |
+| Language   | TypeScript, strict                                                                                                                     |
+| Styling    | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                         |
+| Icons      | lucide-react                                                                                                                           |
+| 3D on Home | three.js, loaded only on that page                                                                                                     |
+| Fonts      | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels). All three are in the repo, nothing loads from outside |
 
 ## Where things are
 
@@ -38,14 +39,14 @@ No environment variables are needed yet.
 src/
 ├── app/                    one folder per page, plus the layout and globals.css
 ├── components/
-│   ├── shell/              sidebar, line under the logo, profile, blueprint, plus the top bar and dock of phones and tablets
-│   └── ui/                 small shared parts: page title, coming soon page, status badge, button, container icon, live dot
+│   ├── shell/              sidebar, profile, clock, blueprint, plus the top bar and dock of phones and tablets
+│   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
-│   ├── home/               the crane drawing and the time
+│   ├── home/               the crane
 │   ├── ocr/                the document scan
-│   ├── exceptions/         the line with the stopped container
 │   ├── work-items/
 │   ├── virtual-staff/
+│   ├── exceptions/
 │   └── process-flows/      bot list, ring, step details, and engine.ts that plays the sample runs
 ├── data/                   everything shown on screen: menu, tasks, agents, bots, blueprint, sample documents
 ├── lib/                    clock, live or paused, animation loop
@@ -54,15 +55,15 @@ src/
 
 ## Common changes
 
-| To change                         | Go to                                |
-| --------------------------------- | ------------------------------------ |
-| Size of the whole interface       | One line in `globals.css`, see below |
-| Colours                           | `@theme` in `globals.css`            |
-| Menu items and badges             | `src/data/navigation.ts`             |
-| A task, flow or its wording       | `src/data/tasks.ts`                  |
-| What an agent does                | `src/data/agents.ts`                 |
-| Bots, their steps and sample runs | `src/data/bots.ts`                   |
-| Text of a coming soon page        | the page in `src/app/`               |
+| To change                         | Go to                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| Size of the whole interface       | One line in `globals.css`, see below                                   |
+| Colours                           | `@theme` in `globals.css`                                              |
+| Menu items and badges             | `src/data/navigation.ts`                                               |
+| A task, flow or its wording       | `src/data/tasks.ts`                                                    |
+| What an agent does                | `src/data/agents.ts`                                                   |
+| Bots, their steps and sample runs | `src/data/bots.ts`                                                     |
+| Text of a coming soon page        | the page in `src/app/` (Home is in `src/features/home/home-stage.tsx`) |
 
 ### Size
 
@@ -85,15 +86,15 @@ The layout is drawn for a screen 1633px wide at 16px. Smaller laptops get the sa
 | `panel` / `raised`     | `#0A1421` / `#0F1E2E`             | Cards, menus                |
 | `ink` / `soft` / `dim` | `#ECF3F8` / `#BECCD8` / `#8FA2B3` | Text, from strong to quiet  |
 | `cyan`                 | `#23DAFC`                         | The only accent             |
-| `ok` / `stop`          | `#5FCE8F` / `#F47C6F`             | Only for the state of a bot |
+| `ok` / `stop`          | `#63E08F` / `#FF6F61`             | Only for the state of a bot |
 
 ## How it behaves
 
-- **Motion is kept calm.** Pages open with one short entrance. After that only live things move: the container under the logo, the bots, the crane, the scan and the Exceptions line. The timings are in the Motion part of `globals.css`.
 - **Live monitoring** pauses everything that moves by itself. A bot that someone has just fixed still runs to the end.
 - **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`.
 - **Reduced motion** on the device switches the animations off.
-- Below 1040px the sidebar becomes a dock at the bottom, and Live monitoring moves into the profile menu.
+- **No WebGL**: Home shows a flat drawing instead of the 3D crane.
+- Below 1040px the sidebar becomes a dock at the bottom, and the clock and Live monitoring move into the profile menu.
 - **Notifications** are built but not shown for now. The part is `src/components/shell/notifications.tsx`.
 
 ## Connecting real bots

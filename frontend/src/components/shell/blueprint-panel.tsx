@@ -28,8 +28,8 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
     if (!element?.open) return;
     if (prefersCalm()) return element.close();
     element.animate([{ transform: "none" }, { transform: "translateX(100%)" }], {
-      duration: 220,
-      easing: "ease-in",
+      duration: 300,
+      easing: "cubic-bezier(.5,0,.75,0)",
     }).onfinish = () => element.close();
   };
 
@@ -46,12 +46,12 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
         onClick={(event) => {
           if (event.target === event.currentTarget) close(); // the dark area outside
         }}
-        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_#0009] transition-transform duration-400 ease-swiss backdrop:bg-[#020810b8] backdrop:transition-opacity backdrop:duration-200 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
+        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_#0009] transition-transform duration-600 ease-swiss backdrop:bg-[#020810b8] backdrop:transition-opacity backdrop:duration-400 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
       >
         <div className="flex flex-col gap-10 px-[clamp(1.25rem,5vw,2.75rem)] pt-6.5 pb-14">
           <header className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="blueprint-title" className="heading text-[1.75rem]">
+              <h2 id="blueprint-title" className="heading text-[clamp(1.75rem,6vw,2.5rem)]">
                 Workforce blueprint
               </h2>
               <p className="mt-2 text-small text-dim">
@@ -69,13 +69,13 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
           </header>
 
           <section>
-            <h3 className="mb-1.5 heading text-[1.125rem]">Processes</h3>
+            <h3 className="mb-1.5 heading text-[1.375rem]">Processes</h3>
             {processes.map(({ area, name }) => (
               <Link
                 key={area}
                 href={`/work-items?area=${area}`}
                 onClick={close}
-                className="flex min-h-16.5 items-center justify-between gap-4 border-b border-line py-2.5 transition-colors hover:text-cyan"
+                className="flex min-h-16.5 items-center justify-between gap-4 border-b border-line py-2.5 transition-[color,padding] duration-300 ease-swiss hover:pl-2 hover:text-cyan"
               >
                 <Text
                   name={name}
@@ -87,7 +87,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
           </section>
 
           <section>
-            <h3 className="mb-1.5 heading text-[1.125rem]">Controls</h3>
+            <h3 className="mb-1.5 heading text-[1.375rem]">Controls</h3>
             <p className="text-small text-dim">How far an agent may go depends on the work.</p>
             {controls.map(({ level, name, detail }) => (
               <div
@@ -105,18 +105,18 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
           </section>
 
           <section>
-            <h3 className="mb-1.5 heading text-[1.125rem]">Rollout</h3>
+            <h3 className="mb-1.5 heading text-[1.375rem]">Rollout</h3>
             <p className="text-small text-dim">A first estimate, in weeks.</p>
             {rollout.map(({ name, from, to, detail }) => (
               <div key={name} className={row}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <b className="text-body font-semibold">{name}</b>
+                  <b className="text-[1.0625rem] font-semibold">{name}</b>
                   <span className="shrink-0 text-small text-soft tabular-nums">
                     {to === null ? `After week ${from}` : `Week ${from} to ${to}`}
                   </span>
                 </div>
                 <p className="text-small text-dim">{detail}</p>
-                <div aria-hidden className="relative mt-3 h-1.5 rounded-xs bg-[#132538]">
+                <div aria-hidden className="relative mt-3 h-2 rounded-xs bg-[#132538]">
                   <span
                     className="absolute inset-y-0 rounded-xs bg-cyan"
                     style={{
@@ -137,7 +137,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
 function Text({ name, detail }: { name: string; detail: string }) {
   return (
     <span className="block">
-      <b className="block text-body leading-[1.35] font-semibold">{name}</b>
+      <b className="block text-[1.0625rem] leading-[1.35] font-semibold">{name}</b>
       <span className="block text-small text-dim">{detail}</span>
     </span>
   );

@@ -9,7 +9,7 @@ export function LiveDot({ className }: { className?: string }) {
         "relative block shrink-0 rounded-full bg-ok transition-colors duration-300 paused:bg-dim",
         "after:absolute after:inset-0 after:animate-beat after:rounded-full after:bg-ok",
         "paused:after:animate-none paused:after:opacity-0",
-        className ?? "size-2",
+        className ?? "size-2.5",
       )}
     />
   );

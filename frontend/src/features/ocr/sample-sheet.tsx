@@ -44,7 +44,7 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
     <svg
       viewBox="0 0 210 297"
       aria-hidden
-      className="block h-auto w-full rounded-xs font-sans ring-1 ring-white/10"
+      className="block h-auto w-full rounded-xs font-sans shadow-[0_40px_80px_-30px_#000,0_0_0_1px_#ffffff14]"
     >
       <rect width="210" height="297" fill="#f3f5f5" />
       <text
@@ -56,7 +56,7 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
         letterSpacing="-2"
         fill="#0d1214"
         opacity=".05"
-        className="font-display font-bold"
+        className="font-display font-extrabold"
       >
         SAMPLE
       </text>
@@ -66,7 +66,7 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
         fontSize="14"
         letterSpacing="-.5"
         fill="#0d1214"
-        className="font-display font-semibold"
+        className="font-display font-[720]"
       >
         {document.title}
       </text>
@@ -76,13 +76,13 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
         return (
           <g key={label}>
             <rect
+              data-field={index}
               x={x - 3}
               y={y - 7}
               width={width + 4}
               height="20"
               rx="2"
-              className="fill-cyan/0 stroke-[#0aa7c4]/0 transition-[fill,stroke] duration-400 data-read:fill-cyan/20 data-read:stroke-[#0aa7c4]"
-              data-field={index}
+              className="fill-cyan/0 stroke-[#0aa7c4]/0 transition-[fill,stroke] duration-350 data-read:fill-cyan/28 data-read:stroke-[#0aa7c4]"
             />
             <text x={x} y={y - 1} fontSize="5.2" fill="#5c6a70">
               {label}

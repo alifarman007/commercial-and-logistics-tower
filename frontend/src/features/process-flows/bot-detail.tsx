@@ -4,14 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Badge } from "@/components/ui/badge";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageTitle } from "@/components/ui/page-title";
 import { cx } from "@/lib/cx";
 import { isWide, prefersCalm } from "@/lib/media";
 import { replaceQuery } from "@/lib/query";
 import { BotRing, LEAD_START } from "./bot-ring";
 import { playRuns, stepState, stopFollowing, useRun, type StepState } from "./engine";
-import { stateTones, stateWords } from "./labels";
 import { StepDetail } from "./step-detail";
 import { StepList } from "./step-list";
 
@@ -25,15 +23,15 @@ const leadColor: Record<StepState, string> = {
 /** One bot: the ring of steps, and next to it the list or the chosen step. */
 export function BotDetail({ botId }: { botId: string }) {
   const run = useRun(botId);
-  const { bot, current, following, state } = run;
+  const { bot, current, following } = run;
   const params = useSearchParams();
   const step = Number(params.get("step"));
   const selected =
     Number.isInteger(step) && step >= 1 && step <= bot.steps.length + 1 ? step - 1 : null;
 
-  const ring = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLDivElement>(null);
-  const lead = useRef<HTMLSpanElement>(null);
+  const lead = useRef<HTMLDivElement>(null);
 
   const show = (index: number | null) => {
     replaceQuery({ step: index === null ? null : String(index + 1) });
@@ -60,72 +58,61 @@ export function BotDetail({ botId }: { botId: string }) {
 
   // The line from the chosen circle to its details.
   useLayoutEffect(() => {
-    const side = ring.current;
-    const drawing = side?.firstElementChild;
-    if (!side || !drawing) return;
     const measure = () => {
-      if (!lead.current) return;
-      const from = side.getBoundingClientRect();
-      const box = drawing.getBoundingClientRect();
-      const start = box.left - from.left + box.width * LEAD_START;
-      lead.current.style.left = `${start}px`;
-      lead.current.style.top = `${box.top - from.top + box.height / 2}px`;
-      lead.current.style.width = `${Math.max(0, from.width - start)}px`;
+      const area = stage.current;
+      const card = pane.current?.firstElementChild;
+      const ring = area?.firstElementChild;
+      if (!lead.current || !area || !card || !ring) return;
+      const ringBox = ring.getBoundingClientRect();
+      const start = ringBox.left + ringBox.width * LEAD_START;
+      lead.current.style.left = `${start - area.getBoundingClientRect().left}px`;
+      lead.current.style.top = `${ringBox.height / 2}px`;
+      lead.current.style.width = `${Math.max(0, card.getBoundingClientRect().left - start)}px`;
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(side);
+    if (stage.current) observer.observe(stage.current);
     return () => observer.disconnect();
   }, [selected]);
 
   return (
-    <div className="page-x pt-5 pb-30 desk:pt-7 desk:pb-12">
+    <div className="page-x pt-6 pb-30 desk:pt-7 desk:pb-12">
       <Link
         href="/process-flows"
-        className="group mb-3 inline-flex min-h-9 items-center gap-2 text-dim transition-colors hover:text-cyan"
+        className="group inline-flex min-h-11 items-center gap-2.5 pr-3 font-[550] text-soft transition-colors hover:text-cyan"
       >
         <ArrowLeft
           aria-hidden
           strokeWidth={1.75}
-          className="size-4.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+          className="size-5 transition-transform duration-300 ease-swiss group-hover:-translate-x-1"
         />
-        Process flows
+        All bots
       </Link>
-      <PageHeader
-        title={bot.name}
-        badge={<Badge tone={stateTones[state]}>{stateWords[state]}</Badge>}
-      >
-        {bot.where}, {bot.reference}
-      </PageHeader>
+      <div className="mt-1 mb-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-3.5">
+        <PageTitle text={bot.name} size="detail" />
+        <p className="text-dim">
+          {bot.where}, {bot.reference}
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 card md:grid-cols-2">
-        <div ref={ring} className="relative p-5 desk:p-8">
-          <BotRing
-            run={run}
-            selected={selected}
-            onSelect={(index) => select(index === selected ? null : index)}
+      <div ref={stage} className="relative grid gap-6 md:grid-cols-2 md:gap-0">
+        <BotRing
+          run={run}
+          selected={selected}
+          onSelect={(index) => select(index === selected ? null : index)}
+        />
+        {selected !== null && (
+          <div
+            ref={lead}
+            aria-hidden
+            className={cx("absolute hidden h-0.5 md:block", leadColor[stepState(run, selected)])}
           />
-          {selected !== null && (
-            <span
-              key={selected}
-              ref={lead}
-              aria-hidden
-              className={cx(
-                "absolute hidden h-0.5 origin-left animate-line [animation-delay:360ms] md:block",
-                leadColor[stepState(run, selected)],
-              )}
-            />
-          )}
-        </div>
-        <div
-          ref={pane}
-          className="scroll-mb-28 border-t border-line p-5 md:border-t-0 md:border-l desk:p-8"
-        >
+        )}
+        <div ref={pane} className="flex scroll-mb-28 flex-col justify-center md:pl-12">
           {selected === null ? (
             <StepList run={run} onSelect={select} />
           ) : (
             <StepDetail
-              key={selected}
               run={run}
               index={selected}
               onClose={() => select(null)}

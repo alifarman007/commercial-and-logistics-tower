@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { isOpen, navItems } from "@/data/navigation";
 import { cx } from "@/lib/cx";
 import { Brand } from "./brand";
+import { Clock } from "./clock";
 import { ProfileMenu } from "./profile-menu";
 import { Separator } from "./separator";
 import { WorkforceControls } from "./workforce-controls";
@@ -29,7 +30,7 @@ export function Sidebar() {
             href={href}
             aria-current={index === open ? "page" : undefined}
             className={cx(
-              "nav-link relative z-1 flex h-13.5 items-center gap-3.25 rounded-lg pr-4 pl-4.5 text-[0.96875rem] text-menu transition-colors duration-250",
+              "nav-link relative z-1 flex h-13.5 items-center gap-3.25 rounded-lg pr-3.5 pl-4.5 text-[0.96875rem] text-menu transition-colors duration-250",
               "hover:text-white focus-visible:outline-offset-1 focus-visible:outline-ink aria-[current]:text-cyan",
               // the plate behind the text on hover
               "before:absolute before:inset-1 before:-z-1 before:rounded-sm before:bg-hover before:opacity-0 before:transition-opacity before:duration-250",
@@ -55,7 +56,8 @@ export function Sidebar() {
 
       <WorkforceControls className="mt-auto pt-3" />
       <ProfileMenu place="sidebar" />
-      <p className="shrink-0 px-2 pt-4 text-micro text-dim">Relentless pursuit of better</p>
+      <Clock className="px-2 pt-3.5" />
+      <p className="shrink-0 px-2 pt-1.5 text-micro text-dim">Relentless pursuit of better</p>
     </header>
   );
 }
@@ -66,7 +68,7 @@ function OpenTab({ index }: { index: number }) {
     <span
       aria-hidden
       className={cx(
-        "absolute inset-x-0 top-0 h-13.5 rounded-lg border-2 border-cyan transition-transform duration-400 ease-swiss",
+        "absolute inset-x-0 top-0 h-13.5 rounded-lg border-2 border-cyan transition-transform duration-550 ease-swiss",
         "before:absolute before:inset-0.5 before:rounded-sm before:bg-plate",
         "after:absolute after:top-1/2 after:left-0.5 after:h-5 after:w-0.75 after:-translate-y-1/2 after:rounded-r-xs after:bg-cyan",
       )}

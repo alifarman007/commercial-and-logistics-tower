@@ -7,13 +7,14 @@ export const metadata: Metadata = { title: "Process flows" };
 
 export default function ProcessFlowsPage() {
   return (
-    <div className="page-x pt-7 pb-30 desk:pt-9 desk:pb-14">
+    <div className="page-x pt-7 pb-30 desk:pt-11 desk:pb-18">
       <PageHeader title="Process flows">
-        The {bots.length} RPA bots, step by step. Open a red step to see why it stopped and fix it.
+        The {bots.length} bots, step by step. Green is done. Red has stopped: open the red circle to
+        see why and fix it.
       </PageHeader>
       <BotList />
       <p className="mt-5 text-small text-dim">
-        These are sample runs. The real bots are not connected yet.
+        These are sample runs, to show how it will work. Live bots are coming soon.
       </p>
     </div>
   );

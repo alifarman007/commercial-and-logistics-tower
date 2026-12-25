@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <BlueprintProvider>
-          <div className="min-h-dvh desk:grid desk:grid-cols-[18.75rem_minmax(0,1fr)]">
+          <div className="min-h-dvh desk:grid desk:grid-cols-[17rem_minmax(0,1fr)]">
             <Sidebar />
             <div className="min-w-0">
               <TopBar />

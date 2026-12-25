@@ -35,10 +35,10 @@ export type Motion = {
 
 type Live = { motion: Motion; restartIn: number; loops: boolean };
 
-const STEP_SECONDS = 5;
+const FIRST_STEP_SECONDS = 3.6;
 const FOLLOW_STEP_SECONDS = 1.5;
-const TRAVEL_SECONDS = 0.8;
-const RESTART_SECONDS = 12;
+const TRAVEL_SECONDS = 0.75;
+const RESTART_SECONDS = 9;
 
 function sampleRun(bot: Bot): Run {
   const { sample, steps } = bot;
@@ -94,7 +94,7 @@ function advance(run: Run, delta: number) {
     return;
   }
 
-  motion.progress += delta / (following ? FOLLOW_STEP_SECONDS : STEP_SECONDS + current * 0.5);
+  motion.progress += delta / (following ? FOLLOW_STEP_SECONDS : FIRST_STEP_SECONDS + current * 0.5);
   if (motion.progress >= 1) {
     Object.assign(motion, { progress: 0, travel: 0 });
     update(bot.id, { current: current + 1 });

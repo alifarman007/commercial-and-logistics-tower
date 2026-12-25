@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { cx } from "@/lib/cx";
+import { Clock } from "./clock";
 import { Popover } from "./popover";
 import { WorkforceControls } from "./workforce-controls";
 
@@ -12,7 +13,7 @@ const note = "Sample profile. Sign-in is not built yet.";
 
 /**
  * In the sidebar: a row with the name and role. In the bar of small screens: only the picture, and
- * the menu also holds Live monitoring, because there is no sidebar.
+ * the menu also holds the clock and Live monitoring, because there is no sidebar.
  */
 export function ProfileMenu({ place }: { place: "sidebar" | "bar" }) {
   const label = `${person.name}, ${person.role}`;
@@ -27,6 +28,7 @@ export function ProfileMenu({ place }: { place: "sidebar" | "bar" }) {
               <Name className="[&>b]:text-[1.0625rem] [&>small]:text-small" />
             </div>
             <p className="px-3 pt-1 pb-3 text-small text-soft">{note}</p>
+            <Clock className="border-t border-[#2b3f53] px-3 py-3" />
             <WorkforceControls
               heading={false}
               className="border-t border-[#2b3f53] pt-1 [&>button:last-child]:border-0"
@@ -49,7 +51,7 @@ export function ProfileMenu({ place }: { place: "sidebar" | "bar" }) {
           <ChevronDown
             aria-hidden
             strokeWidth={1.75}
-            className="size-4 shrink-0 rotate-180 transition-transform duration-200 group-aria-expanded/pop:rotate-0"
+            className="size-4 shrink-0 rotate-180 transition-transform duration-350 ease-swiss group-aria-expanded/pop:rotate-0"
           />
         </>
       }
