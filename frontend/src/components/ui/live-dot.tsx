@@ -1,16 +1,9 @@
-import { cx } from "@/lib/cx";
-
-/** The small breathing light next to anything that is live. It goes grey while paused. */
-export function LiveDot({ className }: { className?: string }) {
+/** Green while live, grey while paused. */
+export function LiveDot() {
   return (
     <span
       aria-hidden
-      className={cx(
-        "relative block shrink-0 rounded-full bg-ok transition-colors duration-300 paused:bg-dim",
-        "after:absolute after:inset-0 after:animate-beat after:rounded-full after:bg-ok",
-        "paused:after:animate-none paused:after:opacity-0",
-        className ?? "size-2.5",
-      )}
+      className="block size-2 rounded-full bg-ok ring-[0.25rem] ring-ok/15 transition-colors paused:bg-dim paused:ring-dim/15"
     />
   );
 }

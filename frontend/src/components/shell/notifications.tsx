@@ -18,17 +18,9 @@ export function Notifications() {
       label={count ? `Notifications, ${count} new` : "Notifications, none new"}
       trigger={
         <>
-          <Bell
-            key={`bell-${count}`}
-            aria-hidden
-            strokeWidth={1.75}
-            className="size-5 origin-[50%_12%] animate-ring-bell"
-          />
+          <Bell aria-hidden strokeWidth={1.75} className="size-5" />
           {count > 0 && (
-            <span
-              key={count}
-              className="absolute top-0 right-0 min-w-5.25 animate-pop rounded-full bg-stop px-1.5 text-center text-micro leading-[1.6] font-[680] text-on-stop sm:-top-1.75 sm:-right-1.75"
-            >
+            <span className="absolute top-0 right-0 min-w-5.25 rounded-full bg-stop px-1.5 text-center text-micro leading-[1.6] font-[680] text-on-stop sm:-top-1.75 sm:-right-1.75">
               {count}
             </span>
           )}

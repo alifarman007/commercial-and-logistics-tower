@@ -51,7 +51,7 @@ export function ProfileMenu({ place }: { place: "sidebar" | "bar" }) {
           <ChevronDown
             aria-hidden
             strokeWidth={1.75}
-            className="size-4 shrink-0 rotate-180 transition-transform duration-350 ease-swiss group-aria-expanded/pop:rotate-0"
+            className="size-4 shrink-0 rotate-180 transition-transform duration-200 group-aria-expanded/pop:rotate-0"
           />
         </>
       }
@@ -77,7 +77,7 @@ function Avatar({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cx(
-        "grid shrink-0 place-items-center rounded-full bg-[#0a2c3c] font-mono leading-none font-semibold tracking-[0.02em] text-cyan inset-ring-[1.5px] inset-ring-[#1b627a]",
+        "grid shrink-0 place-items-center rounded-full bg-[#0a2c3c] leading-none font-semibold text-cyan inset-ring-[1.5px] inset-ring-[#1b627a]",
         className,
       )}
     >

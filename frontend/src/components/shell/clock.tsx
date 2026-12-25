@@ -9,12 +9,12 @@ export function Clock({ className }: { className?: string }) {
   return (
     <p
       className={cx(
-        "flex shrink-0 items-baseline justify-between gap-2 font-mono whitespace-nowrap",
+        "flex shrink-0 items-baseline justify-between gap-2 whitespace-nowrap tabular-nums",
         className,
       )}
     >
       <span className="text-small font-[560] text-[#d3dee8]">{now?.second ?? "--:--:--"}</span>
-      <span className="text-micro tracking-[-0.02em] text-dim">{now && `${now.day} · `}UTC+6</span>
+      <span className="text-micro text-dim">{now && `${now.day} · `}UTC+6</span>
     </p>
   );
 }

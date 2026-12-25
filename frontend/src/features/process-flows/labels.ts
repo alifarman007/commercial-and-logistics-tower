@@ -1,30 +1,33 @@
-import type { Run, StepState } from "./engine";
+import type { BadgeTone } from "@/components/ui/badge";
+import type { Run, RunState, StepState } from "./engine";
 
-export const stepWords: Record<StepState, string> = {
-  done: "Done",
-  stopped: "Stopped, see why",
+export const stateWords: Record<StepState, string> = {
+  stopped: "Stopped",
   running: "Running",
-  waiting: "Waiting",
+  done: "Done",
+  waiting: "Not started",
 };
 
-export const stateText: Record<StepState, string> = {
-  done: "text-ok",
-  stopped: "text-stop",
-  running: "text-cyan",
-  waiting: "text-dim",
+export const stateTones: Record<StepState, BadgeTone> = {
+  stopped: "stop",
+  running: "accent",
+  done: "ok",
+  waiting: "neutral",
 };
 
-/** Short status of a run: a headline and one line under it. */
-export function describeRun({ bot, state, current, justFinished }: Run): [string, string] {
+/** In the order a person should look at them. */
+export const stateOrder: RunState[] = ["stopped", "running", "done", "waiting"];
+
+/** One line about where a run is. */
+export function describeRun({ bot, state, current, justFinished }: Run) {
   const step = bot.steps[current];
   switch (state) {
     case "stopped":
-      return [`Stopped at step ${current + 1}`, step ?? ""];
     case "running":
-      return step ? [`Running step ${current + 1}`, step] : ["Finishing", "Almost done"];
+      return step ? `Step ${current + 1}: ${step}` : "Finishing";
     case "done":
-      return ["Done", justFinished ? "Finished just now" : `Finished at ${bot.sample.time}`];
+      return justFinished ? "Finished just now" : `Finished at ${bot.sample.time}`;
     case "waiting":
-      return ["Not started", `Starts at ${bot.sample.time}`];
+      return `Starts at ${bot.sample.time}`;
   }
 }

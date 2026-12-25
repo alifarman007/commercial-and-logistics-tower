@@ -1,18 +1,34 @@
 import type { Metadata } from "next";
-import { SoonHeader } from "@/components/ui/soon-header";
-import { DocumentScan } from "@/features/ocr/document-scan";
+import { ComingSoon } from "@/components/ui/coming-soon";
+import { sampleDocuments } from "@/data/documents";
+import { SampleSheet } from "@/features/ocr/sample-sheet";
 
 export const metadata: Metadata = { title: "OCR AI Agent" };
 
 export default function OcrPage() {
+  const [example] = sampleDocuments;
   return (
-    <div className="flex flex-col gap-10 overflow-x-clip page-x pt-7 pb-30 min-[700px]:flex-row min-[700px]:justify-between desk:pt-11 desk:pb-10">
-      <SoonHeader page="OCR AI Agent">
-        Upload a GSP, SAFTA or FOC document here, and the agent will read the details for you.
-      </SoonHeader>
-      <div className="mx-auto w-[min(18.75rem,62vw,43dvh)] shrink-0 min-[700px]:mx-[clamp(0rem,4vw,4.375rem)] min-[700px]:mt-7 min-[700px]:w-[min(20rem,41dvh,34vw)] desk:w-[min(25rem,47dvh)]">
-        <DocumentScan />
-      </div>
-    </div>
+    <ComingSoon
+      title="OCR AI Agent"
+      lead="Upload a shipping document and get its details as data."
+      points={[
+        {
+          name: "Choose the document type",
+          detail: sampleDocuments.map(({ name }) => name).join(", "),
+        },
+        { name: "Upload the file", detail: "A scan, a photo or a PDF." },
+        {
+          name: "Check the details",
+          detail: "The agent fills in the fields, and you confirm them.",
+        },
+      ]}
+      picture={
+        example && (
+          <div className="w-full max-w-92 px-6 py-8">
+            <SampleSheet document={example} />
+          </div>
+        )
+      }
+    />
   );
 }

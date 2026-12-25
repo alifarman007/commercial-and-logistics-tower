@@ -1,12 +1,13 @@
 "use client";
 
-import { Hand, RotateCw } from "lucide-react";
+import { ArrowLeft, RotateCw } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { BotFix, LogLine } from "@/data/bots";
 import { cx } from "@/lib/cx";
 import { fixRun, replayFailure, stepState, type Run, type StepState } from "./engine";
-import { stateText } from "./labels";
+import { stateTones, stateWords } from "./labels";
 
 /** One step in detail: what happened, and how to fix it when it stopped. */
 export function StepDetail({
@@ -25,26 +26,21 @@ export function StepDetail({
   const last = index === bot.steps.length;
 
   return (
-    <article
-      key={`${bot.id}-${index}`}
-      className="flex animate-reveal-top flex-col gap-3.5 rounded-xl bg-panel px-5 pt-4.5 pb-5 md:animate-reveal-left md:px-8 md:pt-6.5 md:pb-8"
-    >
-      <header className="flex items-center justify-between gap-3.5">
-        <p className={cx("font-[620]", stateText[state])}>
-          {last ? "Last step" : `Step ${index + 1} of ${bot.steps.length}`},{" "}
-          {state === "stopped" ? "stopped" : state}
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-10 font-[550] text-soft transition-colors hover:text-cyan"
-        >
-          All steps
-        </button>
+    <article className="flex flex-col gap-4">
+      <button
+        type="button"
+        onClick={onClose}
+        className="inline-flex items-center gap-1.5 self-start text-small text-dim transition-colors hover:text-cyan"
+      >
+        <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
+        All steps
+      </button>
+      <header className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+        <h2 className="heading text-[1.25rem]">
+          {last ? "Done" : `${index + 1}. ${bot.steps[index]}`}
+        </h2>
+        {!last && <Badge tone={stateTones[state]}>{stateWords[state]}</Badge>}
       </header>
-      <h2 className="heading text-[1.5rem] md:text-[1.875rem]">
-        {last ? "Done" : bot.steps[index]}
-      </h2>
       <Body run={run} index={index} state={state} last={last} onReplay={onReplay} />
     </article>
   );
@@ -91,7 +87,7 @@ function Body({
               onReplay(failure.at);
             }}
           >
-            <RotateCw aria-hidden className="size-5" strokeWidth={1.75} />
+            <RotateCw aria-hidden className="size-4.5" strokeWidth={1.75} />
             Show the failure again
           </Button>
         )}
@@ -138,22 +134,21 @@ function Body({
 }
 
 function Why({ children }: { children: React.ReactNode }) {
-  return <p className="text-[1.09375rem] leading-[1.45] text-soft">{children}</p>;
+  return <p className="text-soft">{children}</p>;
 }
 
 function Log({ lines, ending }: { lines: LogLine[]; ending?: LogLine }) {
   return (
     <section>
-      <h3 className="mb-2 font-[620]">What happened</h3>
-      <ol className="text-small">
+      <h3 className="mb-2 text-small font-medium text-dim">Log</h3>
+      <ol className="rounded-sm border border-line text-small">
         {[...lines, ...(ending ? [ending] : [])].map((line, index) => (
           <li
             key={index}
             className={cx(
-              "grid animate-rise grid-cols-[4.75rem_minmax(0,1fr)] gap-3 border-t border-line py-1.5",
-              line === ending ? "text-ok" : line.problem ? "text-stop-soft" : "text-soft",
+              "grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-t border-line px-3.5 py-2 first:border-t-0",
+              line === ending ? "text-ok" : line.problem ? "text-stop" : "text-soft",
             )}
-            style={{ animationDelay: `${260 + index * 110}ms` }}
           >
             <time className="text-dim tabular-nums">{line.time}</time>
             {line.text}
@@ -179,13 +174,11 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="mt-1 rounded-lg bg-cyan px-5 pt-4.5 pb-5 text-on-cyan">
-      <h3 className="mb-2 font-display text-[1.375rem] leading-tight font-[720] tracking-[-0.03em]">
-        Fix it
-      </h3>
+    <form onSubmit={submit} className="border-t border-line pt-5">
+      <h3 className="mb-3 heading text-[1.0625rem]">Fix this step</h3>
       {fix.type === "field" && (
         <>
-          <label htmlFor="fix-value" className="mt-1 block text-small font-[620]">
+          <label htmlFor="fix-value" className="mb-1.5 block text-small font-medium text-soft">
             {fix.label}
           </label>
           <input
@@ -196,24 +189,23 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
             aria-invalid={error !== null}
             aria-describedby="fix-hint"
             onChange={() => setError(null)}
-            className="mt-1.5 mb-2 h-12.5 w-full rounded-md border-2 border-on-cyan bg-[#eafbff] px-3.5 text-[1.0625rem] font-semibold focus-visible:outline-on-cyan"
+            className="mb-2 h-11 w-full rounded-sm border border-edge bg-page px-3 font-medium focus-visible:border-cyan focus-visible:outline-1 focus-visible:outline-offset-0 aria-invalid:border-stop"
           />
         </>
       )}
       <p
         id="fix-hint"
         role={error ? "alert" : undefined}
-        className={cx("leading-[1.4]", error && "font-semibold")}
+        className={cx("text-small", error ? "text-stop" : "text-dim")}
       >
         {error ?? fix.hint}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button look="dark" type="submit">
-          <RotateCw aria-hidden className="size-5" strokeWidth={1.75} />
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <Button look="primary" type="submit">
+          <RotateCw aria-hidden className="size-4.5" strokeWidth={2} />
           {fix.type === "field" ? "Save and run again" : "Run this step again"}
         </Button>
-        <Button look="dark-outline" onClick={() => fixRun(botId, true)}>
-          <Hand aria-hidden className="size-5" strokeWidth={1.75} />
+        <Button look="outline" onClick={() => fixRun(botId, true)}>
           Done by hand
         </Button>
       </div>
