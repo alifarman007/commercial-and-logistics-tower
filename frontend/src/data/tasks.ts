@@ -1,0 +1,1121 @@
+import type { AgentId } from "./agents";
+
+// Every task from "Commercial Logistics Work flow 12th Dec.pptx", in the deck's own order.
+// `name` is the short name on screen, `deckName` is the wording in the deck.
+
+export type AreaId = "import" | "export" | "customs";
+
+/** automated: already runs by itself. planned: to automate. people: stays with people. ending: moves or ends. */
+export type TaskKind = "automated" | "planned" | "people" | "ending";
+
+export type TaskStatus = "manual" | "partly" | "automated" | "outsourced";
+
+export type Task = {
+  /** Number in the deck. It starts again at 1 in every area. */
+  number: number;
+  name: string;
+  kind: TaskKind;
+  /** What does the work once it is automated. */
+  automatedBy?: string;
+  /** People's time in FTE. null means the deck has no figure. */
+  fte: number | null;
+  status: TaskStatus;
+  deckName: string;
+  note?: string;
+  /** The virtual staff member who looks after it. */
+  agent: AgentId;
+};
+
+export type Flow = { name: string; summary: string; tasks: Task[] };
+export type Area = { id: AreaId; name: string; flows: Flow[] };
+
+export const areas: Area[] = [
+  {
+    id: "import",
+    name: "Import",
+    flows: [
+      {
+        name: "Open the import file",
+        summary: "Every new order gets its own file in EPICOMS.",
+        tasks: [
+          {
+            number: 1,
+            name: "Create the file",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.02,
+            status: "manual",
+            deckName: "Create file no. in EPICOMS and share with Merchants",
+            agent: "imp01",
+          },
+          {
+            number: 2,
+            name: "Read the cover note",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.02,
+            status: "manual",
+            deckName: "Receive FCBD, read cover note",
+            agent: "imp01",
+          },
+          {
+            number: 3,
+            name: "Check order details",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.22,
+            status: "manual",
+            deckName:
+              "Transfer EPICOMS SAP Interface data to Order Basic Info in EPICOMS and verify order details",
+            agent: "imp01",
+          },
+        ],
+      },
+      {
+        name: "Plan the PI",
+        summary: "Know which supplier invoices are still missing.",
+        tasks: [
+          {
+            number: 4,
+            name: "Create a TBA PI",
+            kind: "ending",
+            fte: 0.16,
+            status: "manual",
+            deckName: "Create TBA PI in shipment schedule",
+            note: "This task stops. The deck marks it for right away.",
+            agent: "imp01",
+          },
+          {
+            number: 5,
+            name: "Chase pending PIs",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0,
+            status: "manual",
+            deckName: "Download pending PI report and forward to Merchants",
+            agent: "imp01",
+          },
+        ],
+      },
+      {
+        name: "Agree PI, LC and plan",
+        summary: "Make sure the supplier, the bank and our plan all say the same thing.",
+        tasks: [
+          {
+            number: 6,
+            name: "Check PI against FCBD",
+            kind: "planned",
+            automatedBy: "Supplier portal",
+            fte: 0.93,
+            status: "manual",
+            deckName: "Verification of PI/PO vs FCBD",
+            agent: "imp02",
+          },
+          {
+            number: 7,
+            name: "Update PI details",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.15,
+            status: "manual",
+            deckName: "Update PI details in EPICOMS (Shipment Schedule)",
+            agent: "imp02",
+          },
+          {
+            number: 8,
+            name: "Send PI to LC team",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.15,
+            status: "manual",
+            deckName: "Send PI/PO to LC team",
+            agent: "imp02",
+          },
+          {
+            number: 9,
+            name: "Build the shipment plan",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.77,
+            status: "manual",
+            deckName: "Create PI-wise shipment plan in shipment schedule",
+            agent: "imp02",
+          },
+          {
+            number: 10,
+            name: "Review LC recap",
+            kind: "ending",
+            fte: 0.01,
+            status: "manual",
+            deckName: "Review LC recap & exception",
+            note: "This task moves to the right team. The deck marks it for right away.",
+            agent: "imp02",
+          },
+          {
+            number: 11,
+            name: "Share LC with supplier",
+            kind: "planned",
+            automatedBy: "EPICOMS and supplier portal",
+            fte: 0.07,
+            status: "manual",
+            deckName: "Share LC with supplier, and request for draft shipping docs",
+            agent: "imp03",
+          },
+        ],
+      },
+      {
+        name: "Collect shipping documents",
+        summary: "Get the papers, check them, and put them in EPICOMS.",
+        tasks: [
+          {
+            number: 12,
+            name: "Draft the BL or AWB",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.18,
+            status: "partly",
+            deckName: "Generate BL / AWB draft for DA/SCF shipments and share with suppliers",
+            agent: "imp04",
+          },
+          {
+            number: 13,
+            name: "Check the documents",
+            kind: "people",
+            fte: 2.45,
+            status: "manual",
+            deckName: "Verification of shipping documents (based on electronic copies)",
+            agent: "imp04",
+          },
+          {
+            number: 14,
+            name: "Link invoice to PI",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.63,
+            status: "manual",
+            deckName: "Link invoice with PI in EPICOMS",
+            agent: "imp04",
+          },
+          {
+            number: 15,
+            name: "Update color and yardage",
+            kind: "planned",
+            automatedBy: "EPICOMS and supplier portal",
+            fte: 0.8,
+            status: "manual",
+            deckName: "Color & Yardage update in EPICOMS (Shipment Schedule)",
+            agent: "imp02",
+          },
+          {
+            number: 16,
+            name: "Upload the documents",
+            kind: "planned",
+            automatedBy: "EPICOMS and supplier portal",
+            fte: 0.13,
+            status: "manual",
+            deckName: "Upload shipping documents in EPICOMS",
+            agent: "imp04",
+          },
+          {
+            number: 17,
+            name: "Chase the originals",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.03,
+            status: "manual",
+            deckName: "Follow-up suppliers for Original Shipping Documents",
+            agent: "imp04",
+          },
+        ],
+      },
+      {
+        name: "Track supplier finance",
+        summary: "Watch SCF shipments until they are paid.",
+        tasks: [
+          {
+            number: 18,
+            name: "Track SCF payments",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.07,
+            status: "manual",
+            deckName: "SCF: monitoring shipments & tracking payment",
+            agent: "imp03",
+          },
+        ],
+      },
+      {
+        name: "Follow the shipment",
+        summary: "Know where the goods are and get them ready for customs.",
+        tasks: [
+          {
+            number: 19,
+            name: "Handle FOC samples",
+            kind: "people",
+            fte: 0.38,
+            status: "manual",
+            deckName:
+              "Handling FOC shipment (development samples) & generate required documentation",
+            agent: "imp04",
+          },
+          {
+            number: 20,
+            name: "Track the ETA",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.27,
+            status: "manual",
+            deckName: "Import shipment tracking & ETA updates",
+            agent: "imp05",
+          },
+          {
+            number: 21,
+            name: "Record destuffing",
+            kind: "people",
+            fte: 0.74,
+            status: "manual",
+            deckName: "Update cargo destuffing information in EPICOMS",
+            agent: "imp05",
+          },
+          {
+            number: 22,
+            name: "Hand over originals",
+            kind: "people",
+            fte: 0.89,
+            status: "manual",
+            deckName: "Handover original documents to C&F agents",
+            agent: "imp05",
+          },
+          {
+            number: 23,
+            name: "Work with the C&F agent",
+            kind: "people",
+            fte: 1.07,
+            status: "manual",
+            deckName: "Co-ordination with C&F Agent for custom clearance",
+            agent: "imp05",
+          },
+        ],
+      },
+      {
+        name: "Prepare for customs",
+        summary: "Cover, guarantee, permit and duty checks before clearance.",
+        tasks: [
+          {
+            number: 24,
+            name: "Arrange marine insurance",
+            kind: "planned",
+            automatedBy: "Insurance system",
+            fte: 0.04,
+            status: "partly",
+            deckName: "Apply for marine Insurance and follow-up for each overseas shipment",
+            agent: "imp06",
+          },
+          {
+            number: 25,
+            name: "Issue shipping guarantee",
+            kind: "automated",
+            fte: 0.08,
+            status: "automated",
+            deckName: "Generate Shipping Guarantees (less than 5% of total Imports)",
+            agent: "imp03",
+          },
+          {
+            number: 26,
+            name: "Get bank acceptance",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.13,
+            status: "manual",
+            deckName: "Bank Acceptance for CIPL/GTL/PGCL on import bills",
+            agent: "imp03",
+          },
+          {
+            number: 27,
+            name: "Create import permit",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.29,
+            status: "manual",
+            deckName: "Import Permit (IP) Creation for EGMCL",
+            agent: "imp05",
+          },
+          {
+            number: 28,
+            name: "Check HS codes",
+            kind: "people",
+            fte: 0.06,
+            status: "manual",
+            deckName:
+              "Verify HS Codes, corresponding duty and advise the procurement team (CAPEX items)",
+            agent: "imp05",
+          },
+          {
+            number: 29,
+            name: "Prepare indemnity bonds",
+            kind: "people",
+            fte: 0.05,
+            status: "manual",
+            deckName: "Indemnity bonds for customs on CAPEX items",
+            agent: "imp05",
+          },
+        ],
+      },
+      {
+        name: "Bring the goods in",
+        summary: "Trucks, warehouse and unloading.",
+        tasks: [
+          {
+            number: 30,
+            name: "Plan truck loads",
+            kind: "people",
+            fte: 0.12,
+            status: "manual",
+            deckName: "Planning truck loads (FTLs) through consolidation",
+            agent: "imp05",
+          },
+          {
+            number: 31,
+            name: "Coordinate unloading",
+            kind: "people",
+            fte: 0.27,
+            status: "manual",
+            deckName: "Co-ordinate with C&F agents, and warehouse for on time inhouse & unloading",
+            agent: "imp05",
+          },
+        ],
+      },
+      {
+        name: "Settle freight bills",
+        summary: "Pay the right amount to the C&F agent and carriers.",
+        tasks: [
+          {
+            number: 32,
+            name: "Negotiate air freight",
+            kind: "people",
+            fte: 0.16,
+            status: "manual",
+            deckName: "Freight negotiation (Air shipments excluding ASL)",
+            agent: "com07",
+          },
+          {
+            number: 33,
+            name: "Enter C&F bills",
+            kind: "planned",
+            automatedBy: "C&F agent",
+            fte: 0,
+            status: "outsourced",
+            deckName: "Update C&F Bill entries in EPICOMS",
+            agent: "com07",
+          },
+          {
+            number: 34,
+            name: "Check C&F bills",
+            kind: "people",
+            fte: 1.03,
+            status: "manual",
+            deckName: "Verification of C&F bills and variance analysis",
+            agent: "com07",
+          },
+        ],
+      },
+      {
+        name: "File the records",
+        summary: "Keep every paper where it can be found again.",
+        tasks: [
+          {
+            number: 35,
+            name: "Check courier invoices",
+            kind: "people",
+            fte: 0.06,
+            status: "manual",
+            deckName:
+              "Courier / CO / Surveyor / Freight Forwarder / Insurance invoice verification",
+            agent: "com07",
+          },
+          {
+            number: 36,
+            name: "Upload Bill of Entry",
+            kind: "planned",
+            automatedBy: "C&F agent",
+            fte: 0.24,
+            status: "manual",
+            deckName: "Check and upload Bill of Entry (EPICOMS)",
+            agent: "imp05",
+          },
+          {
+            number: 37,
+            name: "Archive customs papers",
+            kind: "people",
+            fte: 0.96,
+            status: "manual",
+            deckName: "Document filing & archiving (Customs documents)",
+            agent: "cus13",
+          },
+        ],
+      },
+      {
+        name: "Claim insurance",
+        summary: "Recover the money when goods are lost or damaged.",
+        tasks: [
+          {
+            number: 38,
+            name: "Settle insurance claims",
+            kind: "people",
+            fte: 0.11,
+            status: "manual",
+            deckName: "Insurance claims processing & settlement",
+            agent: "imp06",
+          },
+        ],
+      },
+      {
+        name: "Report",
+        summary: "Daily, weekly and monthly numbers.",
+        tasks: [
+          {
+            number: 39,
+            name: "Send regular reports",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.22,
+            status: "manual",
+            deckName: "Daily / weekly / monthly reports",
+            agent: "cus13",
+          },
+        ],
+      },
+      {
+        name: "Run ASL trims",
+        summary: "Trims handled by ASL.",
+        tasks: [
+          {
+            number: 40,
+            name: "Confirm weekly shipments",
+            kind: "people",
+            fte: 0.1,
+            status: "manual",
+            deckName: "Weekly Shipment confirmation for ASL Trims",
+            agent: "imp05",
+          },
+          {
+            number: 41,
+            name: "Approve ASL invoices",
+            kind: "people",
+            fte: 0.12,
+            status: "manual",
+            deckName: "ASL freight forwarder invoice approvals",
+            agent: "com07",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "export",
+    name: "Export",
+    flows: [
+      {
+        name: "Book the vessel",
+        summary: "Turn the shipment plan into confirmed space and trucks.",
+        tasks: [
+          {
+            number: 1,
+            name: "Review the plan",
+            kind: "people",
+            fte: 0.24,
+            status: "manual",
+            deckName: "Review shipment plan received from Merchants / PPC",
+            agent: "exp08",
+          },
+          {
+            number: 2,
+            name: "Book with the forwarder",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 1.56,
+            status: "manual",
+            deckName:
+              "Submit booking to forwarder (portal / email) & revise bookings after receiving packing list",
+            agent: "exp08",
+          },
+          {
+            number: 3,
+            name: "Follow up the booking",
+            kind: "people",
+            fte: 0.87,
+            status: "manual",
+            deckName: "Follow up with forwarder on booking confirmation",
+            agent: "exp08",
+          },
+          {
+            number: 4,
+            name: "Review passed goods",
+            kind: "people",
+            fte: 1.46,
+            status: "manual",
+            deckName:
+              "Daily review FRI passed goods for executing dispatches as per forwarder bookings",
+            agent: "exp08",
+          },
+          {
+            number: 5,
+            name: "Book the vehicles",
+            kind: "people",
+            fte: 0.39,
+            status: "manual",
+            deckName: "Vehicle booking & follow-up with C&F agent",
+            agent: "exp08",
+          },
+        ],
+      },
+      {
+        name: "Prepare export papers",
+        summary: "Invoice, EXP and EP, then trucks to the CFS.",
+        tasks: [
+          {
+            number: 6,
+            name: "Group POs in one invoice",
+            kind: "planned",
+            automatedBy: "Excel",
+            fte: 0.14,
+            status: "manual",
+            deckName: "PO consolidation in single invoice (plan)",
+            agent: "exp09",
+          },
+          {
+            number: 7,
+            name: "Check the packing list",
+            kind: "ending",
+            fte: 0.08,
+            status: "manual",
+            deckName: "Check packing list details shared by Merchants",
+            note: "This task stops. EPICOMS will create the packing list.",
+            agent: "exp09",
+          },
+          {
+            number: 8,
+            name: "Create the invoice",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 1.91,
+            status: "manual",
+            deckName: "Invoice generation from EPICOMS",
+            agent: "exp09",
+          },
+          {
+            number: 9,
+            name: "Create the EXP",
+            kind: "automated",
+            automatedBy: "RPA",
+            fte: 0.05,
+            status: "automated",
+            deckName: "Create EXP in Bangladesh Bank portal",
+            agent: "exp10",
+          },
+          {
+            number: 10,
+            name: "Request EP from BEPZA",
+            kind: "automated",
+            automatedBy: "RPA",
+            fte: 0.05,
+            status: "automated",
+            deckName: "Submit EP request in BEPZA portal",
+            agent: "exp10",
+          },
+          {
+            number: 11,
+            name: "Share papers with C&F",
+            kind: "planned",
+            automatedBy: "C&F portal",
+            fte: 0.14,
+            status: "manual",
+            deckName: "Share shipping documents with C&F and insurance company (inland cover)",
+            agent: "exp09",
+          },
+          {
+            number: 12,
+            name: "Get trucks to the CFS",
+            kind: "people",
+            fte: 0.56,
+            status: "manual",
+            deckName:
+              "Co-ordinate with C&F agents for timely arrival of trucks at CFS and customs document handover",
+            agent: "exp08",
+          },
+          {
+            number: 13,
+            name: "Unload and release trucks",
+            kind: "people",
+            fte: 0.43,
+            status: "manual",
+            deckName:
+              "Co-ordinate with CFS & forwarder for unloading of trucks and release on time",
+            agent: "exp08",
+          },
+        ],
+      },
+      {
+        name: "Send forwarder documents",
+        summary: "BL draft, FCR and the document set.",
+        tasks: [
+          {
+            number: 14,
+            name: "Draft the BL",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.13,
+            status: "partly",
+            deckName: "Create BL draft and share with forwarder (Non-Maersk): Amazon, UQ",
+            agent: "exp09",
+          },
+          {
+            number: 15,
+            name: "Submit FCR to Maersk",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.29,
+            status: "manual",
+            deckName:
+              "FCR submission in forwarder portal (Maersk Only): WM, KB, Academy, Dunnes, Kiabi",
+            agent: "exp10",
+          },
+          {
+            number: 16,
+            name: "Upload to the forwarder",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.85,
+            status: "manual",
+            deckName: "Upload shipping documents (Inv, PL & CO) in forwarder portal",
+            agent: "exp09",
+          },
+        ],
+      },
+      {
+        name: "Update customer portals",
+        summary: "Put the invoice in each customer’s own system.",
+        tasks: [
+          {
+            number: 17,
+            name: "Enter customer invoices",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.85,
+            status: "manual",
+            deckName: "Create invoice in customer portals (WM, Amazon, Academy, KB, UQ)",
+            note: "Walmart is already done. The others are in progress.",
+            agent: "exp09",
+          },
+        ],
+      },
+      {
+        name: "Collect the BL",
+        summary: "Get the proof that goods are on board.",
+        tasks: [
+          {
+            number: 18,
+            name: "Update vessel details",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.59,
+            status: "manual",
+            deckName: "Update vessel details in EPICOMS",
+            agent: "exp09",
+          },
+          {
+            number: 19,
+            name: "Collect the BL",
+            kind: "people",
+            fte: 0.39,
+            status: "manual",
+            deckName: "BL collection from forwarder / carrier",
+            agent: "exp10",
+          },
+        ],
+      },
+      {
+        name: "Ask for payment",
+        summary: "Send the papers that get us paid.",
+        tasks: [
+          {
+            number: 20,
+            name: "Upload the BL",
+            kind: "planned",
+            automatedBy: "C&F portal",
+            fte: 0.42,
+            status: "manual",
+            deckName: "Upload BL in EPICOMS",
+            agent: "exp10",
+          },
+          {
+            number: 21,
+            name: "Collect Bill of Entry",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.42,
+            status: "manual",
+            deckName: "Collect BoE from C&F",
+            agent: "exp10",
+          },
+          {
+            number: 22,
+            name: "Send payment request",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.17,
+            status: "manual",
+            deckName: "Send payment request EDL & DWC",
+            agent: "imp03",
+          },
+          {
+            number: 23,
+            name: "Check freight invoices",
+            kind: "people",
+            fte: 0.35,
+            status: "manual",
+            deckName: "Verification of Local Bill & Air freight invoices from forwarders",
+            agent: "com07",
+          },
+          {
+            number: 24,
+            name: "Negotiate air freight",
+            kind: "people",
+            fte: 0.09,
+            status: "manual",
+            deckName:
+              "Negotiate freight rate for pre-paid air shipments and obtain internal approval",
+            agent: "com07",
+          },
+          {
+            number: 25,
+            name: "Prepare CPT for the bank",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.03,
+            status: "manual",
+            deckName:
+              "Prepare CPT template and request bank to issue certificate (Air PP shipments)",
+            agent: "imp03",
+          },
+        ],
+      },
+      {
+        name: "Finish bank papers",
+        summary: "Reports and signed copies for the bank.",
+        tasks: [
+          {
+            number: 26,
+            name: "Report duplicate EXP",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.17,
+            status: "partly",
+            deckName: "Duplicate EXP reporting in BB portal",
+            agent: "imp03",
+          },
+          {
+            number: 27,
+            name: "Print, seal and sign",
+            kind: "people",
+            fte: 0.69,
+            status: "manual",
+            deckName:
+              "Print, seal, sign final export documents for submission to banks & incentive application",
+            agent: "exp09",
+          },
+        ],
+      },
+      {
+        name: "Prepare origin certificates",
+        summary: "GSP, CO, SAFTA and APTA for lower duty.",
+        tasks: [
+          {
+            number: 28,
+            name: "Draft GSP and CO",
+            kind: "planned",
+            automatedBy: "EPICOMS and RPA",
+            fte: 0.45,
+            status: "partly",
+            deckName: "Prepare GSP & CO draft for UQ and upload in SPL",
+            agent: "exp10",
+          },
+        ],
+      },
+      {
+        name: "Surrender the BL",
+        summary: "Release the goods after payment.",
+        tasks: [
+          {
+            number: 29,
+            name: "Surrender the BL",
+            kind: "people",
+            fte: 0.17,
+            status: "manual",
+            deckName: "BL surrender with bank endorsement after payment realization",
+            agent: "exp10",
+          },
+        ],
+      },
+      {
+        name: "Ship samples",
+        summary: "Papers for sample shipments.",
+        tasks: [
+          {
+            number: 30,
+            name: "Prepare sample papers",
+            kind: "people",
+            fte: 0.19,
+            status: "manual",
+            deckName: "Prepare documents for sample shipments",
+            agent: "exp09",
+          },
+        ],
+      },
+      {
+        name: "Close the file",
+        summary: "Nothing left open in CIMS.",
+        tasks: [
+          {
+            number: 31,
+            name: "Close the file",
+            kind: "people",
+            fte: 0.05,
+            status: "manual",
+            deckName: "File closure",
+            agent: "cus13",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "customs",
+    name: "Customs",
+    flows: [
+      {
+        name: "Get the UD",
+        summary: "The declaration that lets us use duty-free fabric.",
+        tasks: [
+          {
+            number: 1,
+            name: "Get bank attestation",
+            kind: "people",
+            fte: 1.2,
+            status: "manual",
+            deckName: "Attestation of documents (LC, PI, MSC) by lien bank",
+            agent: "cus11",
+          },
+          {
+            number: 2,
+            name: "Create bank certificate",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.41,
+            status: "manual",
+            deckName: "Generate lien Bank certificate specimen in std. template",
+            agent: "cus11",
+          },
+          {
+            number: 3,
+            name: "Upload to BGMEA",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: null,
+            status: "manual",
+            deckName: "Upload signed documents to BGMEA system",
+            agent: "cus11",
+          },
+          {
+            number: 4,
+            name: "Submit the UD",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: null,
+            status: "manual",
+            deckName: "Prepare & submit UD (including amendments)",
+            agent: "cus11",
+          },
+        ],
+      },
+      {
+        name: "Count fabric use",
+        summary: "Show how much fabric each invoice used.",
+        tasks: [
+          {
+            number: 5,
+            name: "Prepare use statement",
+            kind: "planned",
+            automatedBy: "EPICOMS",
+            fte: 0.53,
+            status: "manual",
+            deckName: "Prepare consumption statement based on daily export",
+            agent: "cus11",
+          },
+          {
+            number: 6,
+            name: "Check the bond register",
+            kind: "people",
+            fte: 0.42,
+            status: "manual",
+            deckName: "Check consumption entry at passbook / bond register",
+            agent: "cus11",
+          },
+        ],
+      },
+      {
+        name: "Record chemicals",
+        summary: "Chemicals in and out, for CIPL and GTL.",
+        tasks: [
+          {
+            number: 7,
+            name: "Update the register",
+            kind: "people",
+            fte: 0.36,
+            status: "manual",
+            deckName: "Update chemical inbond-exbond register",
+            agent: "cus11",
+          },
+        ],
+      },
+      {
+        name: "Build trade statements",
+        summary: "One statement for import and export.",
+        tasks: [
+          {
+            number: 8,
+            name: "Build the statement",
+            kind: "planned",
+            automatedBy: "RPA and EPICOMS",
+            fte: 0.39,
+            status: "manual",
+            deckName:
+              "Prepare import and export statement using LC/SC, UD, fabric qty, BoE, BL, IP, EP data",
+            note: "Part of it stays with people.",
+            agent: "cus12",
+          },
+        ],
+      },
+      {
+        name: "Get customs permissions",
+        summary: "Subcontract, bond transfer, disposal and outside work.",
+        tasks: [
+          {
+            number: 9,
+            name: "Prepare permissions",
+            kind: "people",
+            fte: 1.25,
+            status: "manual",
+            deckName:
+              "Prepare all kinds of subcontract, bond to bond transfer, machinery disposal permission, outside work",
+            agent: "cus12",
+          },
+        ],
+      },
+      {
+        name: "Pass the yearly audit",
+        summary: "Our numbers must match every government portal.",
+        tasks: [
+          {
+            number: 10,
+            name: "Cross-check the portals",
+            kind: "planned",
+            automatedBy: "Excel",
+            fte: 0.3,
+            status: "manual",
+            deckName: "Cross check export-import statement with BB, ASYCUDA, BEPZA & BGMEA portal",
+            agent: "cus12",
+          },
+          {
+            number: 11,
+            name: "Prepare the audit report",
+            kind: "people",
+            fte: null,
+            status: "manual",
+            deckName: "Prepare customs audit report",
+            agent: "cus12",
+          },
+        ],
+      },
+      {
+        name: "Claim cash incentive",
+        summary: "Collect the export incentive.",
+        tasks: [
+          {
+            number: 12,
+            name: "Collect certificates",
+            kind: "people",
+            fte: 0.26,
+            status: "manual",
+            deckName: "Collect PRC & BTB certificate from bank (MSC-wise)",
+            agent: "imp03",
+          },
+          {
+            number: 13,
+            name: "Submit the claim",
+            kind: "planned",
+            automatedBy: "RPA",
+            fte: 0.3,
+            status: "partly",
+            deckName:
+              "Prepare and submit incentive claims compiling BGMEA, bank certificates and other related documents",
+            agent: "cus13",
+          },
+          {
+            number: 14,
+            name: "Work with the auditor",
+            kind: "people",
+            fte: 1.35,
+            status: "manual",
+            deckName: "Coordinate with audit firm & bank",
+            agent: "cus12",
+          },
+        ],
+      },
+      {
+        name: "Renew licenses",
+        summary: "Bond license, general bond and passbook.",
+        tasks: [
+          {
+            number: 15,
+            name: "Renew the licenses",
+            kind: "people",
+            fte: 0.26,
+            status: "manual",
+            deckName: "Issue and renew Bond license, general bond, co-efficient, sample passbook",
+            agent: "cus12",
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export type TaskId = `${AreaId}-${number}`;
+export type TaskWithContext = Task & {
+  id: TaskId;
+  area: AreaId;
+  areaName: string;
+  flowIndex: number;
+};
+
+export const tasks: TaskWithContext[] = areas.flatMap((area) =>
+  area.flows.flatMap((flow, flowIndex) =>
+    flow.tasks.map((task) => ({
+      ...task,
+      id: `${area.id}-${task.number}` as const,
+      area: area.id,
+      areaName: area.name,
+      flowIndex,
+    })),
+  ),
+);
+
+export const flowCount = areas.reduce((sum, area) => sum + area.flows.length, 0);
+
+export const taskKinds: { id: TaskKind; label: string }[] = [
+  { id: "automated", label: "already automated" },
+  { id: "planned", label: "to automate" },
+  { id: "people", label: "stay with people" },
+  { id: "ending", label: "move or end" },
+];

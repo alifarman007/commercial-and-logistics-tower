@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* ---------- Theme ---------- */
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-md: 56.25rem; /* 900px */
+  --breakpoint-desk: 65rem; /* 1040px, from here the sidebar shows */
+
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-page: #050e19;
+  --color-nav: #07101b;
+  --color-panel: #0a1421;
+  --color-raised: #0f1e2e;
+  --color-hover: #0f1b2b;
+  --color-plate: #0a2332; /* fill of the open tab */
+  --color-line: #22303f;
+  --color-rule: #243142; /* sidebar lines */
+  --color-edge: #43576b; /* outlines */
+  --color-ink: #ecf3f8;
+  --color-soft: #beccd8;
+  --color-dim: #8fa2b3;
+  --color-menu: #93a5b5;
+  --color-cyan: #23dafc; /* the only accent */
+  --color-cyan-light: #7be9fd;
+  --color-on-cyan: #032029;
+  --color-ok: #63e08f; /* green and red are only for the state of a run */
+  --color-on-ok: #06210f;
+  --color-stop: #ff6f61;
+  --color-on-stop: #2a0804;
+  --color-stop-soft: #ffb3aa;
+
+  /* Small text has a floor, so it stays readable on small laptops. */
+  --text-micro: max(0.8125rem, 10.5px);
+  --text-micro--line-height: 1.35;
+  --text-small: max(0.9375rem, 11.5px);
+  --text-small--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.5;
+
+  --radius-*: initial;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-letter: letter 900ms var(--ease-swiss) backwards;
+  --animate-rise: rise 520ms var(--ease-swiss) backwards;
+  --animate-ride: ride 11s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  --animate-beat: beat 2.4s ease-out infinite;
+  --animate-ping-once: ping-ring 2.2s ease-out infinite;
+  --animate-blink: blink 6s infinite;
+  --animate-unfold: unfold 480ms var(--ease-swiss);
+  --animate-reveal-left: reveal-left 760ms var(--ease-swiss);
+  --animate-reveal-top: reveal-top 760ms var(--ease-swiss);
+  --animate-doc-in: doc-in 800ms var(--ease-swiss);
+  --animate-ring-bell: ring-bell 700ms ease-out;
+  --animate-pop: pop 420ms var(--ease-swiss);
+  --animate-grow: grow 700ms var(--ease-swiss) backwards;
+
+  @keyframes letter {
+    from {
+      font-stretch: 75%;
+      font-weight: 260;
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.875rem);
+    }
+  }
+  @keyframes ride {
+    0%,
+    6%,
+    94%,
+    100% {
+      transform: none;
+    }
+    44%,
+    56% {
+      transform: translateX(calc(100% - 1.125rem));
+    }
+  }
+  @keyframes beat {
+    0% {
+      transform: none;
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @keyframes ping-ring {
+    0% {
+      transform: none;
+      opacity: 0.9;
+    }
+    70%,
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  @keyframes blink {
+    0%,
+    95.5%,
+    100% {
+      transform: none;
+    }
+    97.5% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes unfold {
+    from {
+      clip-path: inset(0 0 100% 55% round 0.75rem);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 0.75rem);
+    }
+  }
+  @keyframes reveal-left {
+    from {
+      clip-path: circle(0% at 0% 50%);
+    }
+    to {
+      clip-path: circle(150% at 0% 50%);
+    }
+  }
+  @keyframes reveal-top {
+    from {
+      clip-path: circle(0% at 50% 0%);
+    }
+    to {
+      clip-path: circle(150% at 50% 0%);
+    }
+  }
+  @keyframes doc-in {
+    from {
+      opacity: 0;
+      transform: translateX(4.5rem);
+    }
+  }
+  @keyframes ring-bell {
+    20% {
+      transform: rotate(16deg);
+    }
+    40% {
+      transform: rotate(-13deg);
+    }
+    60% {
+      transform: rotate(9deg);
+    }
+    80% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+    }
+    60% {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-martian), "Arial Black", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* `paused:` styles apply while Live monitoring is paused. */
+@custom-variant paused (&:is([data-paused] *));
+
+/* ---------- Scale ----------
+   The whole interface is sized in rem, so this one line sets how big everything is.
+   The layout is drawn for a 1633px wide screen at 16px and keeps the same proportions on smaller
+   laptops. A 1920 x 1080 laptop at 150% (about 1225 to 1280px wide) gets 12 to 12.5px. */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-page);
+  }
+
+  @media (width >= 65rem) {
+    html {
+      font-size: clamp(12px, 0.98vw, 16px);
+    }
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Heading style: Martian Grotesk, a little wide, set tight. */
+@utility heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: -0.028em;
+  word-spacing: 0.045em;
+  line-height: 1.08;
+}
+
+/* Left and right margin of every page. */
+@utility page-x {
+  padding-inline: clamp(1.125rem, 4.2vw, 4rem);
+}
+
+/* ---------- Menu ----------
+   Hover: the ring opens from the left edge in both directions until its ends meet.
+   It is one dash that grows around the left middle (0.955 of the way round the rectangle). */
+
+@layer components {
+  .nav-ring rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    rx: 0.5625rem;
+    fill: none;
+    stroke: var(--color-cyan);
+    stroke-width: 1.5;
+    stroke-opacity: 0;
+    stroke-dasharray: 0 1;
+    stroke-dashoffset: -0.955;
+    transition:
+      stroke-dasharray 700ms var(--ease-swiss),
+      stroke-dashoffset 700ms var(--ease-swiss),
+      stroke-opacity 300ms;
+  }
+
+  @media (hover: hover) {
+    .nav-link:not([aria-current]):hover .nav-ring rect {
+      stroke-opacity: 0.5;
+      stroke-dasharray: 1 0;
+      stroke-dashoffset: -0.455;
+    }
+  }
+}
