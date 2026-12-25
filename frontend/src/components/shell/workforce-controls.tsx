@@ -24,7 +24,9 @@ export function WorkforceControls({
   return (
     <section aria-label="Workforce controls" className={cx("shrink-0", className)}>
       {heading && (
-        <h2 className="px-2.5 pb-2 text-micro font-medium text-dim">Workforce controls</h2>
+        <h2 className="px-2.5 pb-2 font-mono text-micro font-medium tracking-[0.1em] text-dim">
+          Workforce controls
+        </h2>
       )}
 
       <button type="button" aria-pressed={live} onClick={toggleLive} className={row}>

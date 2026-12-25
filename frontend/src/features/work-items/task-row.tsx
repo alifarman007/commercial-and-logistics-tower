@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { ContainerGlyph } from "@/components/ui/container-glyph";
 import { agents } from "@/data/agents";
 import { botsByTask } from "@/data/bots";
 import type { TaskWithContext } from "@/data/tasks";
@@ -21,7 +22,6 @@ export function TaskRow({
 }) {
   const agent = agents.find((item) => item.id === task.agent);
   const bot = botsByTask.get(task.id);
-  const plan = plans[task.kind];
   const fte = task.fte === null ? "–" : task.fte.toFixed(2);
 
   return (
@@ -55,11 +55,8 @@ export function TaskRow({
           )}
         >
           <span className="flex items-center gap-2.5">
-            <span
-              aria-hidden
-              className={cx("size-2.5 shrink-0 rounded-full border-[1.5px]", plan.dot)}
-            />
-            {plan.label}
+            <ContainerGlyph kind={task.kind} />
+            {plans[task.kind]}
           </span>
         </td>
         <td className={cx(cell, "text-soft max-md:hidden")}>{agent?.shortName}</td>
@@ -68,7 +65,10 @@ export function TaskRow({
           <ChevronDown
             aria-hidden
             strokeWidth={1.75}
-            className={cx("ml-auto size-4.5 text-dim", open && "rotate-180")}
+            className={cx(
+              "ml-auto size-4.5 text-dim transition-transform duration-200",
+              open && "rotate-180",
+            )}
           />
         </td>
       </tr>
@@ -76,7 +76,7 @@ export function TaskRow({
       {open && (
         <tr className="bg-hover max-md:block">
           <td colSpan={6} className="px-4 pt-1 pb-5 max-md:block max-sm:px-3">
-            <dl className="grid gap-x-10 gap-y-4 sm:grid-cols-2 sm:pl-8 md:grid-cols-[1.4fr_1.2fr_1fr]">
+            <dl className="grid animate-rise gap-x-10 gap-y-4 sm:grid-cols-2 sm:pl-8 md:grid-cols-[1.4fr_1.2fr_1fr]">
               <Fact name="In the workflow deck">{task.deckName}</Fact>
               <Fact name="What changes">
                 {whatChanges(task)}

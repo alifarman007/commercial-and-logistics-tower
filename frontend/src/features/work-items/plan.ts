@@ -1,11 +1,11 @@
 import type { Task, TaskKind, TaskStatus } from "@/data/tasks";
 
-/** What will happen to a task, with the look of its dot. */
-export const plans: Record<TaskKind, { label: string; dot: string }> = {
-  automated: { label: "Automated", dot: "border-cyan bg-cyan" },
-  planned: { label: "To automate", dot: "border-cyan" },
-  people: { label: "Stays with people", dot: "border-dim bg-dim" },
-  ending: { label: "Moves or ends", dot: "border-dashed border-dim" },
+/** What will happen to a task. */
+export const plans: Record<TaskKind, string> = {
+  automated: "Automated",
+  planned: "To automate",
+  people: "Stays with people",
+  ending: "Moves or ends",
 };
 
 export const today: Record<TaskStatus, string> = {

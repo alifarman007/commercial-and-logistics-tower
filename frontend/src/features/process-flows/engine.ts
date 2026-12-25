@@ -35,10 +35,10 @@ export type Motion = {
 
 type Live = { motion: Motion; restartIn: number; loops: boolean };
 
-const STEP_SECONDS = 9;
+const STEP_SECONDS = 5;
 const FOLLOW_STEP_SECONDS = 1.5;
-const TRAVEL_SECONDS = 0.4;
-const RESTART_SECONDS = 30;
+const TRAVEL_SECONDS = 0.8;
+const RESTART_SECONDS = 12;
 
 function sampleRun(bot: Bot): Run {
   const { sample, steps } = bot;

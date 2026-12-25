@@ -9,9 +9,9 @@ export function AgentCard({ agent }: { agent: Agent }) {
   return (
     <>
       <header className="flex items-center gap-4 border-b border-line p-5 desk:px-7 desk:py-6">
-        <AgentIcon id={agent.id} className="size-13" />
-        <div>
-          <h2 className="heading text-[1.25rem]">{agent.name}</h2>
+        <AgentIcon id={agent.id} active className="size-15 animate-rise" />
+        <div className="min-w-0 animate-slide">
+          <h2 className="heading text-[1.25rem] sm:text-[1.625rem]">{agent.name}</h2>
           <p className="mt-0.5 text-small text-dim">
             {agent.group}, {agent.code}
           </p>
@@ -20,10 +20,21 @@ export function AgentCard({ agent }: { agent: Agent }) {
       <div className="grid gap-6 p-5 desk:px-7 desk:py-6">
         <p className="text-lead">{agent.job}</p>
         <Block name="How it works">
-          <ol className="grid gap-2">
+          <ol>
             {agent.steps.map((step, index) => (
-              <li key={step} className="flex gap-3">
-                <span className="w-4 shrink-0 text-dim tabular-nums">{index + 1}</span>
+              <li
+                key={step}
+                className="group relative flex animate-rise items-center gap-3.5 pb-2.5 last:pb-0"
+                style={{ animationDelay: `${60 + index * 35}ms` }}
+              >
+                {/* the line to the next step */}
+                <span
+                  aria-hidden
+                  className="absolute top-6.5 bottom-0 left-3.25 w-px bg-edge/60 group-last:hidden"
+                />
+                <span className="grid size-6.5 shrink-0 place-items-center rounded-full border border-edge text-micro font-semibold text-soft tabular-nums">
+                  {index + 1}
+                </span>
                 {step}
               </li>
             ))}

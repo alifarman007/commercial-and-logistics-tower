@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cx } from "@/lib/cx";
-import { playRuns, stepState, useRuns, type Run } from "./engine";
+import { useFrame } from "@/lib/frame";
+import { motionOf, playRuns, stepState, useRuns, type Run } from "./engine";
 import { describeRun, stateOrder, stateTones, stateWords } from "./labels";
 import { StepDot } from "./step-dot";
-import { useProgress } from "./use-progress";
 
 const row =
   "grid items-center gap-x-6 gap-y-3 px-4 sm:grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_minmax(0,18rem)_1.25rem] desk:px-5";
@@ -31,15 +31,15 @@ export function BotList() {
       <div className="overflow-hidden card">
         <div
           aria-hidden
-          className={cx(row, "py-2.5 text-small font-medium text-dim max-md:hidden")}
+          className={cx(row, "py-2.5 font-mono text-micro font-medium text-dim max-md:hidden")}
         >
           <span>Bot</span>
           <span>Steps</span>
           <span>Status</span>
         </div>
         <ul>
-          {runs.map((run) => (
-            <BotRow key={run.bot.id} run={run} />
+          {runs.map((run, index) => (
+            <BotRow key={run.bot.id} run={run} order={index} />
           ))}
         </ul>
       </div>
@@ -47,20 +47,26 @@ export function BotList() {
   );
 }
 
-function BotRow({ run }: { run: Run }) {
+function BotRow({ run, order }: { run: Run; order: number }) {
   const { bot, current, state } = run;
   const steps = useRef<HTMLDivElement>(null);
-  useProgress(steps, run);
+
+  useFrame(() => {
+    const { progress, travel } = motionOf(bot.id);
+    steps.current?.style.setProperty("--progress", progress.toFixed(3));
+    steps.current?.style.setProperty("--travel", travel.toFixed(3));
+  }, state === "running");
 
   return (
     <li
       className={cx(
         row,
-        "border-t border-line py-3.5 transition-colors hover:bg-hover max-md:first:border-t-0",
+        "animate-rise border-t border-line py-3.5 transition-colors hover:bg-hover max-md:first:border-t-0",
       )}
+      style={{ animationDelay: `${order * 24}ms` }}
     >
       <Link href={`/process-flows/${bot.id}`} className="group sm:col-start-1 sm:row-start-1">
-        <b className="block font-semibold group-hover:text-cyan">{bot.name}</b>
+        <b className="block font-semibold transition-colors group-hover:text-cyan">{bot.name}</b>
         <span className="block text-small text-dim">{bot.where}</span>
       </Link>
 
@@ -73,22 +79,18 @@ function BotRow({ run }: { run: Run }) {
           const of = stepState(run, index);
           return (
             <span key={index} className="contents">
-              {index > 0 && (
-                <span
-                  aria-hidden
-                  className={cx("h-px flex-1", index <= current ? "bg-ok/60" : "bg-edge/60")}
-                />
-              )}
+              {index > 0 && <Wire full={index < current} moving={index === current} />}
               <Link
                 href={`/process-flows/${bot.id}?step=${index + 1}`}
                 title={step}
                 aria-label={`${last ? "Last step" : `Step ${index + 1}, ${step}`}: ${stateWords[of]}`}
-                className="rounded-full"
+                className="rounded-full transition-transform duration-200 hover:scale-108"
               >
                 <StepDot
                   state={of}
                   number={last ? undefined : index + 1}
-                  className="size-9 text-small hover:border-white"
+                  pulse
+                  className="size-10 text-small"
                 />
               </Link>
             </span>
@@ -103,5 +105,17 @@ function BotRow({ run }: { run: Run }) {
 
       <ChevronRight aria-hidden className="size-4.5 text-dim max-md:hidden" strokeWidth={1.75} />
     </li>
+  );
+}
+
+/** The line between two circles. It fills while the bot moves to the next one. */
+function Wire({ full, moving }: { full: boolean; moving: boolean }) {
+  return (
+    <span aria-hidden className="h-0.5 flex-1 bg-line">
+      <span
+        className="block h-full origin-left bg-ok"
+        style={{ transform: `scaleX(${full ? 1 : moving ? "var(--travel, 1)" : 0})` }}
+      />
+    </span>
   );
 }

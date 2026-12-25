@@ -28,7 +28,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
     if (!element?.open) return;
     if (prefersCalm()) return element.close();
     element.animate([{ transform: "none" }, { transform: "translateX(100%)" }], {
-      duration: 160,
+      duration: 220,
       easing: "ease-in",
     }).onfinish = () => element.close();
   };
@@ -46,12 +46,12 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
         onClick={(event) => {
           if (event.target === event.currentTarget) close(); // the dark area outside
         }}
-        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_#0009] transition-transform duration-200 ease-out backdrop:bg-[#020810b8] backdrop:transition-opacity backdrop:duration-200 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
+        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_#0009] transition-transform duration-400 ease-swiss backdrop:bg-[#020810b8] backdrop:transition-opacity backdrop:duration-200 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
       >
         <div className="flex flex-col gap-10 px-[clamp(1.25rem,5vw,2.75rem)] pt-6.5 pb-14">
           <header className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="blueprint-title" className="heading text-[1.5rem]">
+              <h2 id="blueprint-title" className="heading text-[1.75rem]">
                 Workforce blueprint
               </h2>
               <p className="mt-2 text-small text-dim">

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { sampleDocuments } from "@/data/documents";
-import { SampleSheet } from "@/features/ocr/sample-sheet";
+import { DocumentScan } from "@/features/ocr/document-scan";
 
 export const metadata: Metadata = { title: "OCR AI Agent" };
 
 export default function OcrPage() {
-  const [example] = sampleDocuments;
   return (
     <ComingSoon
       title="OCR AI Agent"
@@ -23,11 +22,9 @@ export default function OcrPage() {
         },
       ]}
       picture={
-        example && (
-          <div className="w-full max-w-92 px-6 py-8">
-            <SampleSheet document={example} />
-          </div>
-        )
+        <div className="w-full max-w-88 px-6 py-7">
+          <DocumentScan />
+        </div>
       }
     />
   );

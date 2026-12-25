@@ -3,7 +3,7 @@ import { BlueprintProvider } from "@/components/shell/blueprint-panel";
 import { Dock } from "@/components/shell/dock";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/top-bar";
-import { geist, martianGrotesk } from "@/fonts";
+import { geist, geistMono, martianGrotesk } from "@/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${martianGrotesk.variable} ${geist.variable}`}
+      className={`${martianGrotesk.variable} ${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning // `data-paused` is set on this element in the browser
     >
       <body>
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <BlueprintProvider>
-          <div className="min-h-dvh desk:grid desk:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className="min-h-dvh desk:grid desk:grid-cols-[18.75rem_minmax(0,1fr)]">
             <Sidebar />
             <div className="min-w-0">
               <TopBar />

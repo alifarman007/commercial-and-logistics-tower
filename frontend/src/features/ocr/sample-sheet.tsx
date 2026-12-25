@@ -3,7 +3,7 @@ import type { DocumentLayout, SampleDocument } from "@/data/documents";
 type Slot = [x: number, y: number, width: number];
 
 /** Where the fields stand on the paper. The sheet is an A4 page of 210 x 297. */
-const fieldSlots: Record<DocumentLayout, Slot[]> = {
+export const fieldSlots: Record<DocumentLayout, Slot[]> = {
   certificate: [
     [14, 44, 84],
     [112, 44, 84],
@@ -37,7 +37,7 @@ const fieldSlots: Record<DocumentLayout, Slot[]> = {
   ],
 };
 
-/** A drawn document with made-up values. The fields the agent will read are marked. */
+/** A drawn document with made-up values. Fields with `data-read` are marked as read. */
 export function SampleSheet({ document }: { document: SampleDocument }) {
   const Layout = layouts[document.layout];
   return (
@@ -81,7 +81,8 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
               width={width + 4}
               height="20"
               rx="2"
-              className="fill-cyan/20 stroke-[#0aa7c4]"
+              className="fill-cyan/0 stroke-[#0aa7c4]/0 transition-[fill,stroke] duration-400 data-read:fill-cyan/20 data-read:stroke-[#0aa7c4]"
+              data-field={index}
             />
             <text x={x} y={y - 1} fontSize="5.2" fill="#5c6a70">
               {label}

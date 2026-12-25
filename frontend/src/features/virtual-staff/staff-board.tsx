@@ -27,7 +27,7 @@ export function StaffBoard() {
       <div className="overflow-hidden card">
         {agentGroups.map((group) => (
           <section key={group}>
-            <h2 className="border-b border-line bg-raised px-4 py-2.5 text-small font-medium text-dim">
+            <h2 className="border-b border-line bg-raised px-4 py-2.5 font-mono text-micro font-medium text-dim">
               {group}
             </h2>
             <ul>
@@ -48,7 +48,7 @@ export function StaffBoard() {
                             : "border-transparent hover:bg-hover",
                         )}
                       >
-                        <AgentIcon id={agent.id} className="size-10" />
+                        <AgentIcon id={agent.id} active={agent === chosen} className="size-10.5" />
                         <span className="min-w-0 flex-1">
                           <b className="block font-semibold">{agent.shortName}</b>
                           <span className="block truncate text-small text-dim">{agent.job}</span>
@@ -66,7 +66,7 @@ export function StaffBoard() {
       </div>
 
       <article ref={card} aria-live="polite" className="scroll-mt-18 card md:sticky md:top-6">
-        <AgentCard agent={chosen} />
+        <AgentCard key={chosen.id} agent={chosen} />
       </article>
     </div>
   );

@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 
-// A still line drawing of a quay: ship, crane, stacked containers. One container is in the accent.
+// A line drawing of a quay. The crane takes the accent container from the ship to the yard, again and
+// again. The way it moves is in globals.css (crane-*), and it stops while Live monitoring is paused.
+
+const still = "paused:[animation-play-state:paused]";
 
 const BOX = { w: 46, h: 20 };
 
@@ -45,7 +49,11 @@ export function PortDrawing() {
       <path d="M34 414H368M44 440H362" opacity=".5" />
       {/* water */}
       <path d="M0 470H396" />
-      <path d="M24 484h80M150 484h120M310 484h60M70 498h110M230 498h90" opacity=".45" />
+      <path
+        d="M24 484h80M150 484h110M300 484h60M56 498h110M230 498h90"
+        opacity=".45"
+        className={cx("animate-water", still)}
+      />
 
       {/* quay */}
       <path d="M396 452H900M396 452V560" />
@@ -68,14 +76,25 @@ export function PortDrawing() {
       <path d="M494 52h12M424 452h34M574 452h34" strokeWidth="3" />
       <rect x="640" y="140" width="72" height="24" className="fill-panel" />
 
-      {/* trolley, ropes and the container */}
-      <rect x="216" y="176" width="44" height="9" className="fill-panel" />
-      <path d="M222 185V252M254 185V252" />
-      <path d="M212 252h52v6h-52z" className="fill-panel" />
-      <Box x={215} y={258} accent />
-
       {/* yard */}
-      <Stack x={668} ground={452} heights={[3, 4, 4, 2]} />
+      <Stack x={640} ground={452} heights={[1, 3, 4, 3]} />
+
+      {/* the container, and the trolley with its ropes. They follow the same timing. */}
+      <g className={cx("animate-crane-cargo", still)}>
+        <Box x={302} y={352} accent />
+      </g>
+      <g className={cx("animate-crane-trolley", still)}>
+        <clipPath id="below-trolley">
+          <path d="M290 185h70v300h-70z" />
+        </clipPath>
+        <g clipPath="url(#below-trolley)">
+          <g className={cx("animate-crane-hoist", still)}>
+            <path d="M309 60V346M341 60V346" />
+            <path d="M299 346h52v6h-52z" className="fill-panel" />
+          </g>
+        </g>
+        <rect x="303" y="176" width="44" height="9" className="fill-panel" />
+      </g>
     </svg>
   );
 }

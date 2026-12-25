@@ -7,14 +7,14 @@ import { useLive } from "@/lib/live";
 import { useCalm } from "@/lib/media";
 import { fieldSlots, SampleSheet } from "./sample-sheet";
 
-// Seconds in the life of one sheet: it slides in, is read, stays a moment and leaves.
+// Seconds in the life of one sheet: it fades in, is read, stays a moment and fades out.
 const READ_FROM = 0.9;
-const READ_FOR = 3.6;
-const LEAVE_AT = 6.1;
+const READ_FOR = 4.5;
+const LEAVE_AT = 8.4;
 const LEAVE_FOR = 0.42;
 const SHEET_HEIGHT = 297;
 
-/** One sample after another passes under the light. */
+/** One sample after another is read from top to bottom. */
 export function DocumentScan() {
   const [index, setIndex] = useState(0);
   const document = sampleDocuments[index % sampleDocuments.length]!;
@@ -50,20 +50,19 @@ export function DocumentScan() {
       setIndex((current) => current + 1);
     } else if (leaving > 0) {
       sheet.current.style.opacity = String(1 - leaving);
-      sheet.current.style.transform = `translateX(${-4.5 * leaving ** 2}rem)`;
     }
   }, live && !calm);
 
   return (
     <div role="img" aria-label="Sample documents being scanned line by line" className="relative">
-      <div key={index} ref={sheet} className="animate-doc-in">
+      <div key={index} ref={sheet} className="animate-rise">
         <SampleSheet document={document} />
       </div>
       <div
         ref={beam}
-        className="absolute inset-x-[-7%] top-0 h-0.75 rounded-full bg-cyan opacity-0 shadow-[0_0_34px_8px_#23dafc66] before:absolute before:inset-x-[6%] before:bottom-full before:h-17.5 before:bg-linear-to-b before:from-transparent before:to-cyan/15"
+        className="absolute inset-x-[-7%] top-0 h-0.5 rounded-full bg-cyan opacity-0 shadow-[0_0_20px_3px_#23dafc55] before:absolute before:inset-x-[6%] before:bottom-full before:h-12 before:bg-linear-to-b before:from-transparent before:to-cyan/15"
       />
-      <p className="mt-5 font-mono text-micro font-medium tracking-[0.06em] text-dim">
+      <p className="mt-4 text-center font-mono text-micro font-medium tracking-[0.06em] text-dim">
         {document.name}
       </p>
     </div>

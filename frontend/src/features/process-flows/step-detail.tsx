@@ -26,7 +26,7 @@ export function StepDetail({
   const last = index === bot.steps.length;
 
   return (
-    <article className="flex flex-col gap-4">
+    <article className="flex animate-slide flex-col gap-4">
       <button
         type="button"
         onClick={onClose}
@@ -36,7 +36,7 @@ export function StepDetail({
         All steps
       </button>
       <header className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-        <h2 className="heading text-[1.25rem]">
+        <h2 className="heading text-[1.5rem]">
           {last ? "Done" : `${index + 1}. ${bot.steps[index]}`}
         </h2>
         {!last && <Badge tone={stateTones[state]}>{stateWords[state]}</Badge>}
@@ -150,7 +150,7 @@ function Log({ lines, ending }: { lines: LogLine[]; ending?: LogLine }) {
               line === ending ? "text-ok" : line.problem ? "text-stop" : "text-soft",
             )}
           >
-            <time className="text-dim tabular-nums">{line.time}</time>
+            <time className="font-mono text-micro leading-[1.6] text-dim">{line.time}</time>
             {line.text}
           </li>
         ))}
@@ -174,8 +174,11 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="border-t border-line pt-5">
-      <h3 className="mb-3 heading text-[1.0625rem]">Fix this step</h3>
+    <form
+      onSubmit={submit}
+      className="mt-1 rounded-md border border-[#1b627a] bg-plate p-4.5 desk:p-5.5"
+    >
+      <h3 className="mb-3 heading text-[1.25rem]">Fix it</h3>
       {fix.type === "field" && (
         <>
           <label htmlFor="fix-value" className="mb-1.5 block text-small font-medium text-soft">
@@ -196,7 +199,7 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
       <p
         id="fix-hint"
         role={error ? "alert" : undefined}
-        className={cx("text-small", error ? "text-stop" : "text-dim")}
+        className={cx("text-small", error ? "text-stop" : "text-soft")}
       >
         {error ?? fix.hint}
       </p>

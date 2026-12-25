@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { cx } from "@/lib/cx";
 import { Badge } from "./badge";
 import { PageHeader } from "./page-header";
 
-/** A page that is not built yet: what it is for, what will be on it, and a picture if there is one. */
+/** A page that is not built yet: what it is for, what will be on it and a picture. */
 export function ComingSoon({
   title,
   lead,
@@ -17,7 +16,7 @@ export function ComingSoon({
   /** A small line above the list, for example the time. */
   meta?: ReactNode;
   points: { name: string; detail: string }[];
-  picture?: ReactNode;
+  picture: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -25,15 +24,10 @@ export function ComingSoon({
       <PageHeader title={title} badge={<Badge tone="accent">Coming soon</Badge>}>
         {lead}
       </PageHeader>
-      <div
-        className={cx(
-          "grid overflow-hidden card",
-          picture ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]" : "max-w-180",
-        )}
-      >
+      <div className="grid overflow-hidden card md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <div className="flex flex-col p-6 desk:p-9">
           {meta}
-          <h2 className="mb-3 heading text-[1.125rem]">What will be here</h2>
+          <h2 className="mb-3 heading text-[1.375rem]">What will be here</h2>
           <ul>
             {points.map(({ name, detail }) => (
               <li key={name} className="border-t border-line py-3.5">
@@ -44,11 +38,9 @@ export function ComingSoon({
           </ul>
           {children}
         </div>
-        {picture && (
-          <div className="grid place-items-center border-t border-line bg-nav md:border-t-0 md:border-l">
-            {picture}
-          </div>
-        )}
+        <div className="grid place-items-center overflow-hidden border-t border-line bg-nav md:border-t-0 md:border-l">
+          {picture}
+        </div>
       </div>
     </div>
   );

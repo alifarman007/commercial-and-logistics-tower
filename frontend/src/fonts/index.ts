@@ -17,3 +17,11 @@ export const geist = localFont({
   weight: "100 900",
   display: "swap",
 });
+
+// Small labels, the clock and the counts in the menu.
+export const geistMono = localFont({
+  src: "./geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
+});

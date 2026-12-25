@@ -36,13 +36,22 @@ const icons: Record<AgentId, LucideIcon> = {
 };
 
 /** An icon for the agent's kind of work. */
-export function AgentIcon({ id, className }: { id: AgentId; className?: string }) {
+export function AgentIcon({
+  id,
+  active,
+  className,
+}: {
+  id: AgentId;
+  active?: boolean;
+  className?: string;
+}) {
   const Icon = icons[id];
   return (
     <span
       aria-hidden
       className={cx(
-        "grid shrink-0 place-items-center rounded-sm border border-line bg-raised text-soft",
+        "grid shrink-0 place-items-center rounded-sm border transition-colors duration-200",
+        active ? "border-[#1b627a] bg-[#0a2c3c] text-cyan" : "border-line bg-raised text-soft",
         className,
       )}
     >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ComingSoon } from "@/components/ui/coming-soon";
+import { ExceptionLine } from "@/features/exceptions/exception-line";
 
 export const metadata: Metadata = { title: "Exceptions" };
 
@@ -20,6 +21,7 @@ export default function ExceptionsPage() {
           detail: "Correct the value, run it again, or mark it as done by hand.",
         },
       ]}
+      picture={<ExceptionLine />}
     >
       <p className="border-t border-line pt-5 text-dim">
         Until then, stopped bots are shown in{" "}

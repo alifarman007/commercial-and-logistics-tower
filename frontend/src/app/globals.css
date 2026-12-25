@@ -29,6 +29,7 @@
   --color-on-cyan: #032029;
   /* Green and red are only for the state of a run. The tints are the quiet fills behind them. */
   --color-ok: #5fce8f;
+  --color-on-ok: #06210f;
   --color-ok-tint: #0e2a26;
   --color-stop: #f47c6f;
   --color-stop-tint: #2c1a20;
@@ -52,11 +53,159 @@
   --radius-xl: 0.75rem;
   --radius-full: 9999px;
 
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---------- Motion ----------
+     Entrances are short and play once. Only live things repeat, and they stop with Live monitoring. */
+  --animate-title: title 700ms var(--ease-swiss) backwards;
+  --animate-rise: rise 380ms var(--ease-swiss) backwards;
+  --animate-slide: slide 380ms var(--ease-swiss) backwards;
+  --animate-line: line 360ms var(--ease-swiss) backwards;
+  --animate-ride: ride 11s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  --animate-beat: beat 2.6s ease-out infinite;
+  --animate-call: call 2.6s ease-out infinite;
+  --animate-crane-trolley: crane-trolley 20s ease-in-out infinite;
+  --animate-crane-hoist: crane-hoist 20s ease-in-out infinite;
+  --animate-crane-cargo: crane-cargo 20s ease-in-out infinite;
+  --animate-water: water 7s ease-in-out infinite alternate;
+
+  /* a page title opens from narrow to wide */
+  @keyframes title {
+    from {
+      font-stretch: 84%;
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(-0.75rem);
+    }
+  }
+  @keyframes line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  /* the container on the line under the logo */
+  @keyframes ride {
+    0%,
+    6%,
+    94%,
+    100% {
+      transform: none;
+    }
+    44%,
+    56% {
+      transform: translateX(calc(100% - 1.125rem));
+    }
+  }
+  @keyframes beat {
+    0% {
+      transform: none;
+      opacity: 0.5;
+    }
+    70%,
+    100% {
+      transform: scale(2.3);
+      opacity: 0;
+    }
+  }
+  /* around a stopped step */
+  @keyframes call {
+    0% {
+      transform: none;
+      opacity: 0.8;
+    }
+    60%,
+    100% {
+      transform: scale(1.38);
+      opacity: 0;
+    }
+  }
+
+  /* The crane on Home, in units of its drawing: lift from the ship, cross over, put down, go back. */
+  @keyframes crane-trolley {
+    0%,
+    20% {
+      transform: none;
+    }
+    44%,
+    76% {
+      transform: translateX(338px);
+    }
+    91%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes crane-hoist {
+    0%,
+    4%,
+    100% {
+      transform: none;
+    }
+    20%,
+    44% {
+      transform: translateY(-116px);
+    }
+    60%,
+    64% {
+      transform: translateY(60px);
+    }
+    76%,
+    90% {
+      transform: translateY(-116px);
+    }
+  }
+  @keyframes crane-cargo {
+    0%,
+    4%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    20% {
+      transform: translateY(-116px);
+    }
+    44% {
+      transform: translate(338px, -116px);
+    }
+    60%,
+    80% {
+      transform: translate(338px, 60px);
+      opacity: 1;
+    }
+    86% {
+      transform: translate(338px, 60px);
+      opacity: 0;
+    }
+    86.01%,
+    88% {
+      transform: none;
+      opacity: 0;
+    }
+    94% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes water {
+    to {
+      transform: translateX(14px);
+    }
+  }
 }
 
 @theme inline {
   --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-martian), "Arial Black", sans-serif;
 }
 
@@ -116,12 +265,14 @@
   }
 }
 
-/* Heading style: Martian Grotesk at its normal width. */
+/* Heading style: Martian Grotesk, a little wide, set tight. */
 @utility heading {
   font-family: var(--font-display);
-  font-weight: 620;
-  letter-spacing: -0.018em;
-  line-height: 1.2;
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: -0.028em;
+  word-spacing: 0.045em;
+  line-height: 1.08;
 }
 
 /* A bordered surface. Tables, lists and details all sit on it. */
@@ -134,4 +285,36 @@
 /* Left and right margin of every page. */
 @utility page-x {
   padding-inline: clamp(1.125rem, 3vw, 3rem);
+}
+
+/* ---------- Menu ----------
+   Hover: the ring opens from the left edge in both directions until its ends meet.
+   It is one dash that grows around the left middle (0.955 of the way round the rectangle). */
+
+@layer components {
+  .nav-ring rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    rx: 0.5rem;
+    fill: none;
+    stroke: var(--color-cyan);
+    stroke-width: 1.5;
+    stroke-opacity: 0;
+    stroke-dasharray: 0 1;
+    stroke-dashoffset: -0.955;
+    transition:
+      stroke-dasharray 500ms var(--ease-swiss),
+      stroke-dashoffset 500ms var(--ease-swiss),
+      stroke-opacity 200ms;
+  }
+
+  @media (hover: hover) {
+    .nav-link:not([aria-current]):hover .nav-ring rect {
+      stroke-opacity: 0.5;
+      stroke-dasharray: 1 0;
+      stroke-dashoffset: -0.455;
+    }
+  }
 }

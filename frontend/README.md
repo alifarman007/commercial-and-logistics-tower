@@ -24,13 +24,13 @@ No environment variables are needed yet.
 
 ## Stack
 
-|           |                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------------------------- |
-| Framework | Next.js 16.5.3 (App Router), React 19.3.1                                                                 |
-| Language  | TypeScript, strict                                                                                        |
-| Styling   | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                            |
-| Icons     | lucide-react                                                                                              |
-| Fonts     | Martian Grotesk (headings) and Geist (text and numbers). Both are in the repo, nothing loads from outside |
+|           |                                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js 16.5.3 (App Router), React 19.3.1                                                                                                            |
+| Language  | TypeScript, strict                                                                                                                                   |
+| Styling   | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                                       |
+| Icons     | lucide-react                                                                                                                                         |
+| Fonts     | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels and log times). All three are in the repo, nothing loads from outside |
 
 ## Where things are
 
@@ -38,11 +38,12 @@ No environment variables are needed yet.
 src/
 ├── app/                    one folder per page, plus the layout and globals.css
 ├── components/
-│   ├── shell/              sidebar, profile, clock, blueprint, plus the top bar and dock of phones and tablets
-│   └── ui/                 small shared parts: page title, coming soon page, status badge, button, live dot
+│   ├── shell/              sidebar, line under the logo, profile, blueprint, plus the top bar and dock of phones and tablets
+│   └── ui/                 small shared parts: page title, coming soon page, status badge, button, container icon, live dot
 ├── features/               the content of each page
-│   ├── home/               the line drawing and the time
-│   ├── ocr/                the sample document
+│   ├── home/               the crane drawing and the time
+│   ├── ocr/                the document scan
+│   ├── exceptions/         the line with the stopped container
 │   ├── work-items/
 │   ├── virtual-staff/
 │   └── process-flows/      bot list, ring, step details, and engine.ts that plays the sample runs
@@ -88,11 +89,11 @@ The layout is drawn for a screen 1633px wide at 16px. Smaller laptops get the sa
 
 ## How it behaves
 
-- **Very little moves.** Only the progress circle of a running bot, the marker of the open tab, the blueprint panel and short colour changes. Keep it that way for new pages.
+- **Motion is kept calm.** Pages open with one short entrance. After that only live things move: the container under the logo, the bots, the crane, the scan and the Exceptions line. The timings are in the Motion part of `globals.css`.
 - **Live monitoring** pauses everything that moves by itself. A bot that someone has just fixed still runs to the end.
 - **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`.
 - **Reduced motion** on the device switches the animations off.
-- Below 1040px the sidebar becomes a dock at the bottom, and the clock and Live monitoring move into the profile menu.
+- Below 1040px the sidebar becomes a dock at the bottom, and Live monitoring moves into the profile menu.
 - **Notifications** are built but not shown for now. The part is `src/components/shell/notifications.tsx`.
 
 ## Connecting real bots

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ContainerGlyph } from "@/components/ui/container-glyph";
 import { areas, taskKinds, tasks, type AreaId, type TaskKind } from "@/data/tasks";
 import { cx } from "@/lib/cx";
 import { replaceQuery } from "@/lib/query";
@@ -41,49 +42,48 @@ export function WorkItems() {
 
   return (
     <div ref={root}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line">
-        <div
-          role="group"
-          aria-label="Department"
-          className="flex gap-7 whitespace-nowrap max-sm:gap-5"
-        >
-          {areas.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={item.id === area.id}
-              onClick={() => chooseArea(item.id)}
-              className="-mb-px border-b-2 border-transparent pt-1 pb-3 text-lead font-medium text-dim transition-colors hover:text-ink aria-pressed:border-cyan aria-pressed:text-ink"
-            >
-              {item.name}{" "}
-              <span className="text-small font-normal text-dim tabular-nums">
-                {tasks.filter((task) => task.area === item.id).length}
-              </span>
-            </button>
-          ))}
-        </div>
+      <div
+        role="group"
+        aria-label="Department"
+        className="flex gap-7 border-b border-line whitespace-nowrap max-sm:gap-4"
+      >
+        {areas.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.id === area.id}
+            onClick={() => chooseArea(item.id)}
+            className="-mb-px border-b-2 border-transparent pt-1 pb-3 heading text-[1.0625rem] text-dim transition-colors hover:text-ink aria-pressed:border-cyan aria-pressed:text-ink sm:text-[1.25rem]"
+          >
+            {item.name}{" "}
+            <span className="ml-0.5 font-mono text-micro font-normal tracking-normal text-dim max-[359px]:hidden">
+              {tasks.filter((task) => task.area === item.id).length}
+            </span>
+          </button>
+        ))}
+      </div>
 
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5 pb-2.5">
-          <Filter pressed={kind === null} onClick={() => setKind(null)} count={inArea.length}>
-            All
+      <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5 py-3.5">
+        <Filter pressed={kind === null} onClick={() => setKind(null)} count={inArea.length}>
+          All
+        </Filter>
+        {taskKinds.map(({ id }) => (
+          <Filter
+            key={id}
+            pressed={kind === id}
+            onClick={() => setKind(kind === id ? null : id)}
+            count={inArea.filter((task) => task.kind === id).length}
+          >
+            <ContainerGlyph kind={id} />
+            {plans[id]}
           </Filter>
-          {taskKinds.map(({ id }) => (
-            <Filter
-              key={id}
-              pressed={kind === id}
-              onClick={() => setKind(kind === id ? null : id)}
-              count={inArea.filter((task) => task.kind === id).length}
-            >
-              {plans[id].label}
-            </Filter>
-          ))}
-        </div>
+        ))}
       </div>
 
       <div className="overflow-clip card">
         {/* Under 900px each row becomes a small grid with the task and its plan. */}
         <table className="w-full table-fixed border-collapse text-left max-md:block">
-          <thead className="text-small text-dim max-md:sr-only">
+          <thead className="font-mono text-micro text-dim max-md:sr-only">
             <tr>
               <th className={cx(cell, "w-auto")}>Task</th>
               <th className={cx(cell, "w-[15%]")}>Today</th>
@@ -103,7 +103,7 @@ export function WorkItems() {
                   colSpan={6}
                   className="px-4 py-3 font-normal max-md:block max-sm:px-3"
                 >
-                  <span className="font-semibold">{flow.name}</span>
+                  <span className="heading text-[1.0625rem]">{flow.name}</span>
                   <span className="ml-3 text-small text-dim max-md:ml-0 max-md:block">
                     {flow.summary}
                   </span>
@@ -146,9 +146,9 @@ function Filter({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="min-h-9 rounded-sm border border-line px-3 text-small text-soft transition-colors hover:border-edge hover:text-ink aria-pressed:border-[#1b627a] aria-pressed:bg-plate aria-pressed:text-cyan"
+      className="flex min-h-9 items-center gap-2 rounded-sm border border-line px-3 text-small text-soft transition-colors hover:border-edge hover:text-ink aria-pressed:border-[#1b627a] aria-pressed:bg-plate aria-pressed:text-cyan"
     >
-      {children} <span className="tabular-nums opacity-70">{count}</span>
+      {children} <span className="font-mono text-micro opacity-75">{count}</span>
     </button>
   );
 }
