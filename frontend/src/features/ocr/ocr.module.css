@@ -1,0 +1,27 @@
+/* The light that passes over a page while it is being read. */
+.beam {
+  animation: beam 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+/* The finished page appears from top to bottom. */
+.reveal {
+  animation: reveal 900ms var(--ease-swiss);
+}
+:global([data-paused]) .beam {
+  animation-play-state: paused;
+}
+@keyframes beam {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

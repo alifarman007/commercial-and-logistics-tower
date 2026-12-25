@@ -15,7 +15,7 @@ export type NavItem = { href: Route; label: string; icon: LucideIcon; badge?: st
 
 export const navItems: NavItem[] = [
   { href: "/", label: "Home", icon: LayoutDashboard },
-  { href: "/ocr-ai-agent", label: "OCR AI Agent", icon: ScanText, badge: "Soon" },
+  { href: "/ocr-ai-agent", label: "OCR AI Agent", icon: ScanText },
   { href: "/work-items", label: "Work items", icon: Box, badge: String(tasks.length) },
   {
     href: "/virtual-staff",

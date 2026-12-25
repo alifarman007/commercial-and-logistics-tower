@@ -1,6 +1,6 @@
 # Frontend
 
-The web app of C & L Tower. Next.js, React, TypeScript and Tailwind CSS. All data is sample data for now, so it runs without a backend.
+The web app of C & L Tower. Next.js, React, TypeScript and Tailwind CSS. The OCR AI Agent works with the backend in `../backend`. Everything else shows sample data for now and runs without it.
 
 ## Run it
 
@@ -20,7 +20,26 @@ npm run dev        # http://localhost:3000
 | `npm run format`                 | Prettier, also sorts the Tailwind classes            |
 | `npm run check`                  | Lint, types and build together. Run it before a push |
 
-No environment variables are needed yet.
+## OCR AI Agent
+
+Start the backend first (see `../backend/README.md`), then this app:
+
+```bash
+cd ../backend
+uv run python scripts/dev.py     # http://127.0.0.1:8000
+```
+
+With both on one computer nothing has to be set. Otherwise copy `.env.example` to `.env.local`:
+
+| Variable            | What it is                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `OCR_API_URL`       | Address of the backend. Default: `http://127.0.0.1:8000`                                                              |
+| `OCR_API_KEY`       | The same value as `API_KEY` in `backend/.env`. Needed only when the backend has one                                   |
+| `OCR_ALLOWED_HOSTS` | Other names under which this app is opened, for example `tower.example.com,192.168.1.20`. Default: only this computer |
+
+- The browser only talks to `/api/ocr/...` of this app. `src/app/api/ocr/[...path]/route.ts` passes the requests on and adds the key, so the key never reaches the browser.
+- This app has no login yet. Whoever can open it can read, upload and delete documents, and every upload costs money at Azure. So the OCR AI Agent answers only when the app is opened as `localhost`. Other names have to be added to `OCR_ALLOWED_HOSTS`. That is no replacement for a login: `npm run dev` and `npm start` can be reached from the whole network, and a program can send any name. Put a login in front of the app before you use it in a network.
+- `page-view.tsx` draws a page with the same rules as `backend/app/export/html.py`. Change both together.
 
 ## Stack
 
@@ -37,13 +56,13 @@ No environment variables are needed yet.
 
 ```text
 src/
-├── app/                    one folder per page, plus the layout and globals.css
+├── app/                    one folder per page, plus the layout, globals.css and the way to the OCR backend (api/ocr)
 ├── components/
 │   ├── shell/              sidebar, profile, clock, blueprint, plus the top bar and dock of phones and tablets
 │   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
 │   ├── home/               the crane
-│   ├── ocr/                the document scan
+│   ├── ocr/                upload, the document beside its result, fields, and the sample scan
 │   ├── work-items/
 │   ├── virtual-staff/
 │   ├── exceptions/
@@ -91,7 +110,7 @@ The layout is drawn for a screen 1633px wide at 16px. Smaller laptops get the sa
 ## How it behaves
 
 - **Live monitoring** pauses everything that moves by itself. A bot that someone has just fixed still runs to the end.
-- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`.
+- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`, `/ocr-ai-agent?doc=<id>&page=2`.
 - **Reduced motion** on the device switches the animations off.
 - **No WebGL**: Home shows a flat drawing instead of the 3D crane.
 - Below 1040px the sidebar becomes a dock at the bottom, and the clock and Live monitoring move into the profile menu.

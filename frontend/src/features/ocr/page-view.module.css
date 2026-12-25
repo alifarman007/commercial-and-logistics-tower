@@ -1,0 +1,68 @@
+/* The rules of backend/app/export/html.py. A block around every line makes browsers put a line break
+   between copied lines, because SVG text alone would be copied as one long word. */
+
+.page {
+  position: relative;
+  overflow: hidden;
+  color: #000;
+  color-scheme: light;
+  font-stretch: normal;
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+}
+.page > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.line {
+  position: absolute;
+  white-space: pre;
+}
+.line svg {
+  display: block;
+  overflow: visible;
+}
+.line text {
+  white-space: pre;
+  unicode-bidi: plaintext;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* White text is copied as black, so it stays readable when it is pasted on white paper. */
+.light text {
+  fill: var(--ink);
+}
+.box {
+  position: absolute;
+  display: flex;
+  white-space: pre;
+  line-height: 1.2;
+  padding: 0 1.5pt;
+}
+.box > span {
+  flex: 0 1 auto;
+  max-width: 100%;
+  unicode-bidi: plaintext;
+}
+.nowrap > span {
+  flex-shrink: 0;
+  max-width: none;
+}
+.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wrap > span,
+.justify > span {
+  width: 100%;
+}
+.clip {
+  overflow: hidden;
+}
+.page ::selection {
+  background: #23dafc73;
+}
