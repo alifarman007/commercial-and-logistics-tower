@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { BellIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRuns } from "@/features/process-flows/engine";
 import { Popover } from "./popover";
@@ -18,7 +18,7 @@ export function Notifications() {
       label={count ? `Notifications, ${count} new` : "Notifications, none new"}
       trigger={
         <>
-          <Bell
+          <BellIcon
             key={`bell-${count}`}
             aria-hidden
             strokeWidth={1.75}
@@ -53,7 +53,7 @@ export function Notifications() {
                 key={bot.id}
                 href={`/process-flows/${bot.id}?step=${current + 1}`}
                 onClick={close}
-                className="grid grid-cols-[2.125rem_minmax(0,1fr)] items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-white/5"
+                className="grid grid-cols-[2.125rem_minmax(0,1fr)] items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-hover"
               >
                 <span className="grid size-8.5 place-items-center rounded-full bg-stop text-small font-bold text-on-stop">
                   {current + 1}

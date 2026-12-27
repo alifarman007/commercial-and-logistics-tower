@@ -1,4 +1,4 @@
-import { Check, Copy as CopyIcon, Table2 } from "lucide-react";
+import { CheckIcon as Check, CopyIcon, TableIcon as Table2 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { cx } from "@/lib/cx";
 import { fieldsCopy, tableCopy, type Copy } from "./copy";
@@ -166,7 +166,7 @@ function CopyRow({
         {done ? (
           <Check aria-hidden className="size-4.5" />
         ) : (
-          <CopyIcon aria-hidden className="size-4.5" strokeWidth={1.75} />
+          <CopyIcon aria-hidden className="size-4.5" />
         )}
         <span className="sr-only">Copy</span>
       </span>

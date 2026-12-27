@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Copy as CopyIcon,
-  Download,
-  EllipsisVertical,
-  FileUp,
-  Highlighter,
-  Minus,
-  Plus,
-  RotateCcw,
-  TriangleAlert,
-} from "lucide-react";
+  ArrowCounterClockwiseIcon as RotateCcw,
+  ArrowLeftIcon as ArrowLeft,
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+  CopyIcon,
+  DotsThreeVerticalIcon as EllipsisVertical,
+  DownloadSimpleIcon as Download,
+  FileArrowUpIcon as FileUp,
+  HighlighterIcon as Highlighter,
+  MinusIcon as Minus,
+  PlusIcon as Plus,
+  WarningIcon as TriangleAlert,
+} from "@phosphor-icons/react";
 import {
   useCallback,
   useEffect,
@@ -265,7 +265,7 @@ export function DocumentView({
                     disabled={!targets.some((target) => target.marked)}
                     className="w-9 aria-pressed:text-cyan"
                   >
-                    <Highlighter aria-hidden className="size-4.5" strokeWidth={1.75} />
+                    <Highlighter aria-hidden className="size-4.5" />
                   </ToolButton>
                 )}
                 {view !== "fields" && (
@@ -277,7 +277,7 @@ export function DocumentView({
                     onClick={() => layout && void copyNamed({ text: layout.text }, "The page")}
                     className="w-9"
                   >
-                    <CopyIcon aria-hidden className="size-4.5" strokeWidth={1.75} />
+                    <CopyIcon aria-hidden className="size-4.5" />
                   </ToolButton>
                 )}
               </span>
@@ -353,7 +353,7 @@ export function DocumentView({
       <p
         role="status"
         className={cx(
-          "pointer-events-none fixed bottom-24 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-[1.25rem] bg-ink px-4.5 py-2 text-center text-small font-[620] text-balance text-page shadow-[0_20px_50px_-10px_#000] transition duration-300 ease-swiss desk:bottom-18 desk:left-[calc(50%+8.5rem)]",
+          "pointer-events-none fixed bottom-24 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-[1.25rem] bg-ink px-4.5 py-2 text-center text-small font-[620] text-balance text-page shadow-[0_20px_50px_-10px_var(--color-shade)] transition duration-300 ease-swiss desk:bottom-18 desk:left-[calc(50%+8.5rem)]",
           said ? "opacity-100" : "translate-y-2 opacity-0",
         )}
       >
@@ -618,7 +618,7 @@ function Pane({
 function Notes({ notes, onAgain }: { notes: string[]; onAgain?: () => void }) {
   return (
     <div className="flex shrink-0 items-center gap-4 rounded-xl bg-panel py-2.5 pr-2.5 pl-4 text-small text-soft inset-ring inset-ring-line">
-      <TriangleAlert aria-hidden className="size-4.5 shrink-0 text-dim" strokeWidth={1.75} />
+      <TriangleAlert aria-hidden className="size-4.5 shrink-0 text-dim" />
       <ul className="max-h-[4.5em] min-w-0 flex-1 overflow-auto">
         {notes.map((note) => (
           <li key={note}>{note}</li>
@@ -650,7 +650,7 @@ function Switch<Value extends string>({
           type="button"
           aria-pressed={option === value}
           onClick={() => onChange(option)}
-          className="flex h-8.5 items-center gap-1.75 rounded-sm px-3 text-small font-medium text-dim transition-colors first:-ml-2 hover:text-white aria-pressed:bg-raised aria-pressed:text-ink max-md:first:ml-0"
+          className="flex h-8.5 items-center gap-1.75 rounded-sm px-3 text-small font-medium text-dim transition-colors first:-ml-2 hover:text-bright aria-pressed:bg-raised aria-pressed:text-ink max-md:first:ml-0"
         >
           {name}
           {count !== undefined && count > 0 && (
@@ -755,7 +755,7 @@ function Pager({
             type="button"
             aria-pressed={item === page}
             onClick={() => onPage(item.page_number)}
-            className="h-9 max-w-52 shrink-0 truncate rounded-sm px-3.5 text-small text-dim transition-colors hover:text-white aria-pressed:bg-raised aria-pressed:text-ink"
+            className="h-9 max-w-52 shrink-0 truncate rounded-sm px-3.5 text-small text-dim transition-colors hover:text-bright aria-pressed:bg-raised aria-pressed:text-ink"
           >
             {item.name ?? `Page ${item.page_number}`}
           </button>
@@ -835,7 +835,7 @@ function Zoom({
 }
 
 const menuItem =
-  "flex w-full items-center rounded-md px-3 py-2.5 text-left text-small text-soft transition-colors hover:bg-hover hover:text-white";
+  "flex w-full items-center rounded-md px-3 py-2.5 text-left text-small text-soft transition-colors hover:bg-hover hover:text-bright";
 
 function Menus({
   document,
@@ -855,10 +855,7 @@ function Menus({
 
   return (
     <div className="flex items-center sm:gap-1">
-      <Popover
-        label="Download"
-        trigger={<Download aria-hidden className="size-5" strokeWidth={1.75} />}
-      >
+      <Popover label="Download" trigger={<Download aria-hidden className="size-5" />}>
         {(close) => (
           <div onClick={close}>
             {ready && (
@@ -885,10 +882,7 @@ function Menus({
           </div>
         )}
       </Popover>
-      <Popover
-        label="More"
-        trigger={<EllipsisVertical aria-hidden className="size-5" strokeWidth={1.75} />}
-      >
+      <Popover label="More" trigger={<EllipsisVertical aria-hidden className="size-5" />}>
         {(close) => (
           <MoreMenu
             busy={busy}

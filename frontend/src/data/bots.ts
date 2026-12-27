@@ -32,7 +32,7 @@ export const bots: Bot[] = [
     task: "export-2",
     name: "Forwarder booking",
     where: "Forwarder portal",
-    reference: "EXP-77142",
+    reference: "file 24018",
     steps: [
       "Read the shipment plan",
       "Sign in to the portal",
@@ -68,7 +68,7 @@ export const bots: Bot[] = [
     task: "export-16",
     name: "Shipping document upload",
     where: "Maersk portal",
-    reference: "EXP-77151",
+    reference: "file 24021",
     steps: [
       "Collect invoice, packing list and CO",
       "Sign in to the portal",
@@ -101,7 +101,7 @@ export const bots: Bot[] = [
     task: "import-20",
     name: "Import shipment tracking",
     where: "Carrier websites",
-    reference: "IMP-24022",
+    reference: "file 24022",
     steps: [
       "Open the carrier website",
       "Read the vessel position",
@@ -115,7 +115,7 @@ export const bots: Bot[] = [
     task: "export-15",
     name: "FCR submission",
     where: "Maersk portal",
-    reference: "EXP-77158",
+    reference: "file 24015",
     steps: [
       "Collect BL and invoice data",
       "Sign in to the portal",
@@ -143,7 +143,7 @@ export const bots: Bot[] = [
     task: "export-9",
     name: "EXP creation",
     where: "Bangladesh Bank portal",
-    reference: "EXP-77155",
+    reference: "file 24019",
     steps: [
       "Check the invoice data",
       "Sign in to the portal",
@@ -157,7 +157,7 @@ export const bots: Bot[] = [
     task: "export-10",
     name: "EP request",
     where: "BEPZA portal",
-    reference: "EXP-77155",
+    reference: "file 24019",
     steps: [
       "Check the documents",
       "Sign in to the portal",
@@ -171,7 +171,7 @@ export const bots: Bot[] = [
     task: "import-27",
     name: "Import permit",
     where: "Permit portal",
-    reference: "IMP-24018",
+    reference: "file 24022",
     steps: [
       "Collect the documents",
       "Fill in the permit form",
@@ -185,7 +185,7 @@ export const bots: Bot[] = [
     task: "customs-3",
     name: "BGMEA document upload",
     where: "BGMEA portal",
-    reference: "CUS-0318",
+    reference: "file 24027",
     steps: [
       "Collect the signed papers",
       "Sign in to the portal",
@@ -199,7 +199,7 @@ export const bots: Bot[] = [
     task: "customs-4",
     name: "UD and amendments",
     where: "BGMEA portal",
-    reference: "CUS-0321",
+    reference: "file 24025",
     steps: [
       "Collect LC, PI and MSC",
       "Prepare the UD",
@@ -214,7 +214,7 @@ export const bots: Bot[] = [
     task: "customs-13",
     name: "Cash incentive claim",
     where: "Bank and BGMEA",
-    reference: "CUS-0324",
+    reference: "file 24009",
     steps: [
       "Collect the certificates",
       "Check the values",

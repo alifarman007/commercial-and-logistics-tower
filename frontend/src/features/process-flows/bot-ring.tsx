@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { cx } from "@/lib/cx";
 import { useFrame } from "@/lib/frame";
 import { isWide, prefersCalm } from "@/lib/media";
 import { motionOf, stepState, type Run, type StepState } from "./engine";
@@ -14,11 +15,11 @@ const HUB = 43;
 /** Where the line to the details starts, as a part of the ring's width. */
 export const LEAD_START = (CENTER + RADIUS + HUB * 1.14) / SIZE;
 
-const looks: Record<StepState, { fill: string; stroke: string; text: string }> = {
-  done: { fill: "#63e08f", stroke: "#63e08f", text: "#06210f" },
-  stopped: { fill: "#ff6f61", stroke: "#ff6f61", text: "#2a0804" },
-  running: { fill: "#08202e", stroke: "#1b627a", text: "#23dafc" },
-  waiting: { fill: "#050e19", stroke: "#43576b", text: "#8fa2b3" },
+const looks: Record<StepState, { circle: string; text: string }> = {
+  done: { circle: "fill-ok stroke-ok", text: "fill-on-ok stroke-on-ok" },
+  stopped: { circle: "fill-stop stroke-stop", text: "fill-on-stop stroke-on-stop" },
+  running: { circle: "fill-tint stroke-tint-edge", text: "fill-cyan stroke-cyan" },
+  waiting: { circle: "fill-page stroke-edge", text: "fill-dim stroke-dim" },
 };
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -168,8 +169,7 @@ export function BotRing({
           <rect x="-19" y="-9" width="38" height="18" rx="2" className="fill-cyan" />
           <path
             d="M-10 -5V5M-3.5 -5V5M3.5 -5V5M10 -5V5"
-            stroke="#050e19"
-            strokeOpacity=".35"
+            className="stroke-on-cyan opacity-45"
             strokeWidth="2"
           />
         </g>
@@ -199,10 +199,8 @@ export function BotRing({
             >
               <circle
                 r={HUB}
-                fill={look.fill}
-                stroke={look.stroke}
                 strokeWidth="3"
-                className="transition-[fill,stroke] duration-350"
+                className={cx("transition-[fill,stroke] duration-350", look.circle)}
               />
               <circle
                 ref={(element) => {
@@ -221,18 +219,16 @@ export function BotRing({
               {last ? (
                 <path
                   d="M-14 1l10 10L15 -11"
-                  fill="none"
-                  stroke={look.text}
+                  className={cx("fill-none!", look.text)}
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               ) : (
                 <text
-                  fill={look.text}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  className="font-display text-[21px] font-bold"
+                  className={cx("stroke-none! font-display text-[21px] font-bold", look.text)}
                 >
                   {index + 1}
                 </text>

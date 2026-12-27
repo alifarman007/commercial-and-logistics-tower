@@ -44,7 +44,7 @@ export function WorkItems() {
             aria-pressed={item.id === area.id}
             onClick={() => chooseArea(item.id)}
             className={cx(
-              "relative flex items-baseline gap-[0.3em] pt-1.5 pb-3 font-display text-[clamp(1rem,4.9vw,1.75rem)] leading-tight font-bold tracking-[-0.035em] text-[#6c859a] [font-stretch:108%] transition-colors duration-250 desk:text-[2.375rem]",
+              "relative flex items-baseline gap-[0.3em] pt-1.5 pb-3 font-display text-[clamp(1rem,4.9vw,1.75rem)] leading-tight font-bold tracking-[-0.035em] text-dim [font-stretch:108%] transition-colors duration-250 desk:text-[2.375rem]",
               "after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:origin-left after:scale-x-0 after:bg-cyan after:transition-transform after:duration-500 after:ease-swiss",
               "hover:text-soft aria-pressed:text-ink aria-pressed:after:scale-x-100",
             )}
@@ -109,8 +109,8 @@ export function WorkItems() {
                       aria-expanded={expanded}
                       onClick={() => toggleTask(task.id)}
                       className={cx(
-                        "group flex w-full flex-col gap-2.5 rounded-md py-1 pr-3 text-left text-small leading-[1.3] transition-[color,opacity] duration-300 hover:text-white",
-                        expanded ? "font-semibold text-white" : "text-soft",
+                        "group flex w-full flex-col gap-2.5 rounded-md py-1 pr-3 text-left text-small leading-[1.3] transition-[color,opacity] duration-300 hover:text-bright",
+                        expanded ? "font-semibold text-bright" : "text-soft",
                         kind && kind !== task.kind && "opacity-20",
                       )}
                     >
@@ -152,7 +152,7 @@ function FilterButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="flex min-h-11 items-center gap-2.75 rounded-md px-3.5 text-small text-soft transition-colors hover:text-white aria-pressed:bg-raised aria-pressed:text-white"
+      className="flex min-h-11 items-center gap-2.75 rounded-md px-3.5 text-small text-soft transition-colors hover:text-bright aria-pressed:bg-raised aria-pressed:text-bright"
     >
       {glyph}
       <span>

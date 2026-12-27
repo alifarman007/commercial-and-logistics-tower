@@ -5,6 +5,30 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageTitle } from "@/components/ui/page-title";
 import { useDhakaTime } from "@/lib/clock";
 import { useLive } from "@/lib/live";
+import { useTheme } from "@/lib/theme";
+import type { Theme } from "@/lib/theme-key";
+import type { CranePalette } from "./crane-scene";
+
+const palettes: Record<Theme, Omit<CranePalette, "page" | "accent">> = {
+  dark: {
+    box: "#23dafc",
+    steel: 0x4f6c86,
+    wire: 0x8fa2b3,
+    ground: 0x14405a,
+    casting: 0x0b5f73,
+    shade: 0x14283c,
+    name: "rgba(3,32,41,.88)",
+  },
+  light: {
+    box: "#2f6bff",
+    steel: 0x7d93c4,
+    wire: 0x59647f,
+    ground: 0x8ea6da,
+    casting: 0x0b1a4a,
+    shade: 0x9fb0d8,
+    name: "#ffffff",
+  },
+};
 
 /** Home for now: "Coming soon", one line, and a crane setting down one container. */
 export function HomeStage() {
@@ -13,6 +37,7 @@ export function HomeStage() {
   const title = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
   const [flat, setFlat] = useState(false);
+  const theme = useTheme();
 
   useEffect(() => {
     let dispose: (() => void) | undefined;
@@ -21,10 +46,17 @@ export function HomeStage() {
     import("./crane-scene")
       .then(({ startCraneScene }) => {
         if (left || !stage.current || !canvas.current || !title.current || !text.current) return;
-        dispose = startCraneScene(canvas.current, stage.current, {
-          title: title.current,
-          text: text.current,
-        }).dispose;
+        const colours = getComputedStyle(stage.current);
+        dispose = startCraneScene(
+          canvas.current,
+          stage.current,
+          { title: title.current, text: text.current },
+          {
+            ...palettes[theme],
+            page: colours.getPropertyValue("--color-page").trim(),
+            accent: colours.getPropertyValue("--color-cyan").trim(),
+          },
+        ).dispose;
       })
       .catch(() => {
         if (!left) setFlat(true); // no WebGL
@@ -33,7 +65,7 @@ export function HomeStage() {
       left = true;
       dispose?.();
     };
-  }, []);
+  }, [theme]);
 
   return (
     <div
@@ -44,6 +76,7 @@ export function HomeStage() {
         <FlatCrane />
       ) : (
         <canvas
+          key={theme} // a new theme starts with a fresh canvas
           ref={canvas}
           role="img"
           aria-label="A gantry crane lowers one cyan container onto its marked place, then lifts it again."
@@ -85,16 +118,15 @@ function FlatCrane() {
     >
       <path
         d="M600 560H1160M660 560V190M1100 560V190M620 190H1140"
-        stroke="#4f6c86"
+        className="stroke-steel"
         strokeWidth="8"
         fill="none"
       />
-      <path d="M830 190V372M930 190V372" stroke="#8fa2b3" strokeWidth="2" />
+      <path d="M830 190V372M930 190V372" className="stroke-dim" strokeWidth="2" />
       <rect x="790" y="372" width="180" height="78" rx="3" className="fill-cyan" />
       <path
         d={Array.from({ length: 10 }, (_, index) => `M${808 + index * 16} 382v58`).join("")}
-        stroke="#050e19"
-        strokeOpacity=".3"
+        className="stroke-on-cyan opacity-30"
         strokeWidth="4"
       />
       <path d="M770 560h220" className="stroke-cyan" strokeWidth="3" />

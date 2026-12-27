@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { XIcon as X } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/query";
 import { DocumentView } from "./document-view";
@@ -39,7 +39,7 @@ export function OcrWorkspace() {
       {uploads.problems.length > 0 && (
         <div
           role="alert"
-          className="fixed bottom-24 left-1/2 z-40 flex w-[min(34rem,calc(100vw-1.5rem))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-raised py-3 pr-2 pl-5 shadow-[0_30px_60px_-16px_#000c] inset-ring inset-ring-[#2b3f53] desk:bottom-6"
+          className="fixed bottom-24 left-1/2 z-40 flex w-[min(34rem,calc(100vw-1.5rem))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-raised py-3 pr-2 pl-5 shadow-[0_30px_60px_-16px_var(--color-shade)] inset-ring inset-ring-line desk:bottom-6"
         >
           <ul className="min-w-0 flex-1 py-1.5 text-small break-words text-stop-soft">
             {uploads.problems.map((problem) => (

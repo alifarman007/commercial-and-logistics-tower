@@ -48,7 +48,7 @@ With both on one computer nothing has to be set. Otherwise copy `.env.example` t
 | Framework  | Next.js 16.5.3 (App Router), React 19.3.1                                                                                              |
 | Language   | TypeScript, strict                                                                                                                     |
 | Styling    | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                         |
-| Icons      | lucide-react                                                                                                                           |
+| Icons      | Phosphor (`@phosphor-icons/react`), the same set as Scan to Drive                                                                      |
 | 3D on Home | three.js, loaded only on that page                                                                                                     |
 | Fonts      | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels). All three are in the repo, nothing loads from outside |
 
@@ -58,7 +58,8 @@ With both on one computer nothing has to be set. Otherwise copy `.env.example` t
 src/
 ├── app/                    one folder per page, plus the layout, globals.css and the way to the OCR backend (api/ocr)
 ├── components/
-│   ├── shell/              sidebar, profile, clock, blueprint, plus the top bar and dock of phones and tablets
+│   ├── intro/              the opening: the name flies into the menu and a circle uncovers the page
+│   ├── shell/              floating sidebar, profile, theme switch, blueprint, plus the top bar and dock of phones and tablets
 │   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
 │   ├── home/               the crane
@@ -66,23 +67,25 @@ src/
 │   ├── work-items/
 │   ├── virtual-staff/
 │   ├── exceptions/
-│   └── process-flows/      bot list, ring, step details, and engine.ts that plays the sample runs
-├── data/                   everything shown on screen: menu, tasks, agents, bots, blueprint, sample documents
-├── lib/                    clock, live or paused, animation loop
+│   └── process-flows/      by bot: list, ring, step details, engine.ts that plays the sample runs. By file: file list and file details
+├── data/                   everything shown on screen: menu, tasks, agents, bots, files, blueprint, sample documents
+├── lib/                    clock, theme, live or paused, animation loop
 └── fonts/
 ```
 
 ## Common changes
 
-| To change                         | Go to                                                                  |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| Size of the whole interface       | One line in `globals.css`, see below                                   |
-| Colours                           | `@theme` in `globals.css`                                              |
-| Menu items and badges             | `src/data/navigation.ts`                                               |
-| A task, flow or its wording       | `src/data/tasks.ts`                                                    |
-| What an agent does                | `src/data/agents.ts`                                                   |
-| Bots, their steps and sample runs | `src/data/bots.ts`                                                     |
-| Text of a coming soon page        | the page in `src/app/` (Home is in `src/features/home/home-stage.tsx`) |
+| To change                         | Go to                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| Size of the whole interface       | One line in `globals.css`, see below                                            |
+| Colours                           | `globals.css`: `@theme` is the dark theme, `[data-theme="light"]` the light one |
+| Theme that people see first       | `DEFAULT_THEME` in `src/lib/theme-key.ts`                                       |
+| Stages and sample files           | `src/data/files.ts`                                                             |
+| Menu items and badges             | `src/data/navigation.ts`                                                        |
+| A task, flow or its wording       | `src/data/tasks.ts`                                                             |
+| What an agent does                | `src/data/agents.ts`                                                            |
+| Bots, their steps and sample runs | `src/data/bots.ts`                                                              |
+| Text of a coming soon page        | the page in `src/app/` (Home is in `src/features/home/home-stage.tsx`)          |
 
 ### Size
 
@@ -98,24 +101,34 @@ The layout is drawn for a screen 1633px wide at 16px. Smaller laptops get the sa
 
 ### Colours
 
-| Name                   | Value                             | Used for                    |
-| ---------------------- | --------------------------------- | --------------------------- |
-| `page`                 | `#050E19`                         | Background                  |
-| `nav`                  | `#07101B`                         | Sidebar                     |
-| `panel` / `raised`     | `#0A1421` / `#0F1E2E`             | Cards, menus                |
-| `ink` / `soft` / `dim` | `#ECF3F8` / `#BECCD8` / `#8FA2B3` | Text, from strong to quiet  |
-| `cyan`                 | `#23DAFC`                         | The only accent             |
-| `ok` / `stop`          | `#63E08F` / `#FF6F61`             | Only for the state of a bot |
+There are two themes, and people switch between them at the foot of the sidebar. The classes are the same in both, only the values change, so use the names below and never a fixed colour.
+
+| Name                   | Dark                              | Light                             | Used for                                                                            |
+| ---------------------- | --------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| `page`                 | `#050E19`                         | `#FFFFFF`                         | Background                                                                          |
+| `nav`                  | `#0A1523`                         | `#0B1A4A`                         | Sidebar, phone bar, dock                                                            |
+| `panel` / `raised`     | `#0A1421` / `#0F1E2E`             | `#F5F7FC` / `#E8EEFC`             | Cards, chosen rows                                                                  |
+| `ink` / `soft` / `dim` | `#ECF3F8` / `#BECCD8` / `#8FA2B3` | `#0A1230` / `#3A4666` / `#59647F` | Text, from strong to quiet                                                          |
+| `cyan`                 | `#23DAFC`                         | `#155DFC`                         | The only accent. It keeps its name in the light theme, where it is Epic signal blue |
+| `ok` / `stop`          | `#63E08F` / `#FF6F61`             | `#0B7A55` / `#C6263F`             | Only for the state of a bot or a file                                               |
+| `bright`               | `#FFFFFF`                         | `#0B1A4A`                         | Text on hover and when chosen                                                       |
+
+The accent of the light theme is Epic Group's signal blue. Scan to Drive uses it as well. The sidebar, the phone bar, the dock and the opening stay navy in the light theme: their class `on-nav` gives everything inside them light text.
+
+The theme switch is a small key on a track, with a dotted moon for dark and a dotted sun for light. The dots are in `components/shell/theme-dots.ts`, its colours and movement are under "Theme switch" in `globals.css`.
 
 ## How it behaves
 
+- **The opening** plays when the app is opened or reloaded, not when moving between pages. A click, a key or scrolling skips it. The times are at the top of `src/components/intro/play-intro.ts`. It flies to the parts marked `data-brand` in `brand.tsx`, so keep those marks when you change the logo or the name.
 - **Live monitoring** pauses everything that moves by itself. A bot that someone has just fixed still runs to the end.
-- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`, `/ocr-ai-agent?doc=<id>&page=2`.
-- **Reduced motion** on the device switches the animations off.
+- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`, `/process-flows/files/24018`, `/ocr-ai-agent?doc=<id>&page=2`.
+- **Reduced motion** on the device switches the animations and the opening off.
 - **No WebGL**: Home shows a flat drawing instead of the 3D crane.
-- Below 1040px the sidebar becomes a dock at the bottom, and the clock and Live monitoring move into the profile menu.
+- Below 1040px the sidebar becomes a dock at the bottom, and Live monitoring and the theme switch move into the profile menu.
 - **Notifications** are built but not shown for now. The part is `src/components/shell/notifications.tsx`.
 
 ## Connecting real bots
 
 The pages only use the functions that `src/features/process-flows/engine.ts` exports (`useRuns`, `useRun`, `motionOf`, `fixRun`, `replayFailure`, `stopFollowing`, `playRuns`). When the backend is ready, replace the inside of that file. It has to send, for every bot: its steps, the current step, the state (`waiting`, `running`, `stopped` or `done`), the log, and what can fix it when it stops. The sample data in `src/data/bots.ts` shows the shape.
+
+The view by file (`/process-flows/files`) reads `src/data/files.ts` through `use-files.ts`. For real data every bot run has to save the file number it worked on, otherwise a run cannot be matched to a file.

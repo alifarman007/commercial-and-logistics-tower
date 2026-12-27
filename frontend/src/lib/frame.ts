@@ -11,7 +11,10 @@ function run(now: number) {
   // After a hidden tab or a slow frame, continue gently instead of jumping.
   const delta = Math.min(0.05, last ? (now - last) / 1000 : 0);
   last = now;
-  for (const handler of handlers) handler(now / 1000, delta);
+  // While the intro moves, everything behind it waits, so the intro stays smooth.
+  if (document.documentElement.dataset.intro !== "move") {
+    for (const handler of handlers) handler(now / 1000, delta);
+  }
   request = handlers.size ? requestAnimationFrame(run) : 0;
 }
 

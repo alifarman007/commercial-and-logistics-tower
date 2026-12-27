@@ -92,12 +92,12 @@ export function ExceptionBelt() {
                 data-out={pose.cyan ? "" : undefined}
                 transform={`translate(${pose.x.toFixed(1)} ${pose.y.toFixed(1)})`}
                 opacity={pose.opacity}
-                className="fill-[#7f9cb2] data-out:fill-cyan"
+                className="fill-steel data-out:fill-cyan"
               >
                 <rect width="100" height="44" rx="3" />
                 <path
                   d={[20, 32, 44, 56, 68, 80].map((x) => `M${x} 7V37`).join("")}
-                  stroke="#050e19"
+                  className="stroke-page"
                   strokeOpacity=".32"
                   strokeWidth="3"
                 />

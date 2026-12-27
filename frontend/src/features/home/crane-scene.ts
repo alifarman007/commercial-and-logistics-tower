@@ -13,11 +13,20 @@ const HIGH = TOP - 4.6; // where the grab waits
 const REST = BOX.y + 0.2; // where the grab is when the container stands on the ground
 const LOOK_AT = 7.6;
 
-const CYAN = 0x23dafc;
-const STEEL = 0x4f6c86;
-const WIRE = 0x8fa2b3;
-const GROUND = 0x14405a;
-const PAGE = 0x050e19;
+/** Colours that differ between the light and the dark theme. */
+export type CranePalette = {
+  /** From the theme in globals.css. */
+  page: string;
+  accent: string;
+  /** The container. */
+  box: string;
+  steel: number;
+  wire: number;
+  ground: number;
+  casting: number;
+  shade: number;
+  name: string;
+};
 
 /** Lower, let go, rise, wait, come back, take hold, lift, move along the beam, wait, return, wait. */
 const PHASES = [
@@ -47,6 +56,7 @@ export function startCraneScene(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   clearOf: { title: HTMLElement; text: HTMLElement },
+  palette: CranePalette,
 ): CraneScene {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -57,14 +67,14 @@ export function startCraneScene(
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PAGE);
+  scene.background = new THREE.Color(palette.page);
   const camera = new THREE.PerspectiveCamera(19, 1, 10, 3000);
 
-  addLights(scene);
-  scene.add(makeGround());
-  const mark = addMark(scene);
-  const crane = makeCrane(scene);
-  const container = makeContainer(renderer.capabilities.getMaxAnisotropy());
+  addLights(scene, palette);
+  scene.add(makeGround(palette));
+  const mark = addMark(scene, palette);
+  const crane = makeCrane(scene, palette);
+  const container = makeContainer(renderer.capabilities.getMaxAnisotropy(), palette);
   scene.add(container);
 
   /* ---------- movement ---------- */
@@ -253,8 +263,8 @@ export function startCraneScene(
 
 /* ---------- parts ---------- */
 
-function addLights(scene: THREE.Scene) {
-  scene.add(new THREE.HemisphereLight(0xe6eef2, 0x14283c, 1.75));
+function addLights(scene: THREE.Scene, { shade, accent }: CranePalette) {
+  scene.add(new THREE.HemisphereLight(0xe6eef2, shade, 1.75));
 
   const sun = new THREE.DirectionalLight(0xffffff, 4.1);
   sun.position.set(-20, 40, 30);
@@ -273,13 +283,13 @@ function addLights(scene: THREE.Scene) {
   });
   scene.add(sun);
 
-  const rim = new THREE.DirectionalLight(CYAN, 1.5);
+  const rim = new THREE.DirectionalLight(accent, 1.5);
   rim.position.set(30, 14, -26);
   scene.add(rim);
 }
 
 /** A pool of light on the ground that fades into the page colour. */
-function makeGround() {
+function makeGround({ ground: color }: CranePalette) {
   const pool = drawTexture(512, 512, (c) => {
     const light = c.createRadialGradient(256, 256, 10, 256, 256, 256);
     for (const [stop, alpha] of [
@@ -296,7 +306,7 @@ function makeGround() {
   });
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(86, 86),
-    new THREE.MeshLambertMaterial({ map: pool, color: GROUND, transparent: true }),
+    new THREE.MeshLambertMaterial({ map: pool, color, transparent: true }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -304,8 +314,8 @@ function makeGround() {
 }
 
 /** Four corners on the ground. They light up when the container lands. */
-function addMark(scene: THREE.Scene) {
-  const material = new THREE.MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0.3 });
+function addMark(scene: THREE.Scene, { accent }: CranePalette) {
+  const material = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.3 });
   for (const [a, b] of [
     [-1, -1],
     [1, -1],
@@ -327,8 +337,12 @@ function addMark(scene: THREE.Scene) {
   return material;
 }
 
-function makeCrane(scene: THREE.Scene) {
-  const steel = new THREE.MeshStandardMaterial({ color: STEEL, roughness: 0.55, metalness: 0.25 });
+function makeCrane(scene: THREE.Scene, palette: CranePalette) {
+  const steel = new THREE.MeshStandardMaterial({
+    color: palette.steel,
+    roughness: 0.55,
+    metalness: 0.25,
+  });
   const bar = (
     size: [number, number, number],
     at: [number, number, number],
@@ -374,7 +388,7 @@ function makeCrane(scene: THREE.Scene) {
 
   const swing = new THREE.Group();
   trolley.add(swing);
-  const wireMaterial = new THREE.MeshBasicMaterial({ color: WIRE });
+  const wireMaterial = new THREE.MeshBasicMaterial({ color: palette.wire });
   const wires = (
     [
       [-2.4, -1],
@@ -398,7 +412,7 @@ function makeCrane(scene: THREE.Scene) {
   return { trolley, swing, wires, grab };
 }
 
-function makeContainer(anisotropy: number) {
+function makeContainer(anisotropy: number, palette: CranePalette) {
   const shade = (alpha: number) => `rgba(0,20,30,${alpha})`;
   const frame = (c: CanvasRenderingContext2D, width: number, height: number) => {
     c.strokeStyle = shade(0.42);
@@ -406,7 +420,7 @@ function makeContainer(anisotropy: number) {
     c.strokeRect(5, 5, width - 10, height - 10);
   };
   const base = (c: CanvasRenderingContext2D, width: number, height: number) => {
-    c.fillStyle = "#fff";
+    c.fillStyle = palette.box;
     c.fillRect(0, 0, width, height);
   };
 
@@ -431,7 +445,7 @@ function makeContainer(anisotropy: number) {
     if (withName) {
       // next/font gives the family a generated name, so it is read from the page
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-martian");
-      c.fillStyle = "rgba(3,32,41,.88)";
+      c.fillStyle = palette.name;
       c.font = `760 132px ${family || "sans-serif"}`;
       c.textBaseline = "middle";
       c.fillText("C & L", 104, 336);
@@ -460,7 +474,7 @@ function makeContainer(anisotropy: number) {
   for (const texture of [side, door, roof]) texture.anisotropy = anisotropy;
 
   const paint = (map: THREE.Texture) =>
-    new THREE.MeshStandardMaterial({ map, color: CYAN, roughness: 0.5, metalness: 0.12 });
+    new THREE.MeshStandardMaterial({ map, roughness: 0.5, metalness: 0.12 });
   const [end, top, long] = [paint(door), paint(roof), paint(side)];
 
   const box = new THREE.Mesh(new THREE.BoxGeometry(BOX.x, BOX.y, BOX.z), [
@@ -475,7 +489,7 @@ function makeContainer(anisotropy: number) {
 
   // corner castings, where the grab takes hold
   const casting = new THREE.MeshStandardMaterial({
-    color: 0x0b5f73,
+    color: palette.casting,
     roughness: 0.6,
     metalness: 0.3,
   });

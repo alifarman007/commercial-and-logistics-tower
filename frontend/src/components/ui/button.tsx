@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx";
 const looks = {
   outline: "text-ink inset-ring-[1.5px] inset-ring-edge hover:text-cyan hover:inset-ring-cyan",
   // The next two sit on the cyan "Fix it" card.
-  dark: "bg-on-cyan text-white hover:bg-[#0a3a49] focus-visible:outline-on-cyan",
+  dark: "bg-on-cyan text-cyan hover:opacity-90 focus-visible:outline-on-cyan",
   "dark-outline":
     "text-on-cyan inset-ring-[1.5px] inset-ring-on-cyan hover:bg-cyan-light focus-visible:outline-on-cyan",
 };

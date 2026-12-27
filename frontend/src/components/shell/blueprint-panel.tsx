@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Hand, X } from "lucide-react";
+import { ArrowRightIcon, HandPalmIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 import { agents } from "@/data/agents";
@@ -46,7 +46,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
         onClick={(event) => {
           if (event.target === event.currentTarget) close(); // the dark area outside
         }}
-        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_#0009] transition-transform duration-600 ease-swiss backdrop:bg-[#020810b8] backdrop:transition-opacity backdrop:duration-400 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
+        className="mr-0 ml-auto h-dvh max-h-none w-[min(37.5rem,100vw)] max-w-none overflow-y-auto bg-panel text-ink shadow-[-1px_0_var(--color-line),-40px_0_80px_var(--color-shade)] transition-transform duration-600 ease-swiss backdrop:bg-[#040a18a6] backdrop:transition-opacity backdrop:duration-400 open:translate-x-0 starting:open:translate-x-full starting:open:backdrop:opacity-0"
       >
         <div className="flex flex-col gap-10 px-[clamp(1.25rem,5vw,2.75rem)] pt-6.5 pb-14">
           <header className="flex items-start justify-between gap-4">
@@ -62,9 +62,9 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Close"
               onClick={close}
-              className="grid size-11 shrink-0 place-items-center rounded-md text-soft inset-ring inset-ring-rule transition hover:text-white hover:inset-ring-cyan"
+              className="grid size-11 shrink-0 place-items-center rounded-md text-soft inset-ring inset-ring-line transition hover:text-bright hover:inset-ring-cyan"
             >
-              <X aria-hidden className="size-5" strokeWidth={1.75} />
+              <XIcon aria-hidden className="size-5" strokeWidth={1.75} />
             </button>
           </header>
 
@@ -81,7 +81,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
                   name={name}
                   detail={`${areas.find((item) => item.id === area)?.flows.length} flows, ${tasks.filter((task) => task.area === area).length} tasks`}
                 />
-                <ArrowRight aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+                <ArrowRightIcon aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
               </Link>
             ))}
           </section>
@@ -95,7 +95,11 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
                 className={`grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-4 ${row}`}
               >
                 {level === 0 ? (
-                  <Hand aria-hidden className="mx-auto size-6.5 text-cyan" strokeWidth={1.75} />
+                  <HandPalmIcon
+                    aria-hidden
+                    className="mx-auto size-6.5 text-cyan"
+                    strokeWidth={1.75}
+                  />
                 ) : (
                   <LevelBars level={level} />
                 )}
@@ -116,7 +120,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
                   </span>
                 </div>
                 <p className="text-small text-dim">{detail}</p>
-                <div aria-hidden className="relative mt-3 h-2 rounded-xs bg-[#132538]">
+                <div aria-hidden className="relative mt-3 h-2 rounded-xs bg-raised">
                   <span
                     className="absolute inset-y-0 rounded-xs bg-cyan"
                     style={{
@@ -154,7 +158,7 @@ function LevelBars({ level }: { level: number }) {
           width="9"
           height={6 + bar * 6}
           rx="1.5"
-          className={bar < level ? "fill-cyan" : "fill-[#1b3247]"}
+          className={bar < level ? "fill-cyan" : "fill-edge/45"}
         />
       ))}
     </svg>
