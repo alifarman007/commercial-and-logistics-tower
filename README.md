@@ -1,0 +1,106 @@
+# C & L Tower
+
+A web app for commercial and logistics work. It has two parts:
+
+| Folder | What it is | Built with |
+|---|---|---|
+| `frontend/` | The web app | Next.js, React, TypeScript, Tailwind CSS |
+| `backend/` | The service behind the **OCR AI Agent** tab | Python, FastAPI, PostgreSQL, Azure Foundry |
+
+The OCR AI Agent reads uploaded documents (PDF, scans, photos, Excel, Word and more) and turns them into text
+and fields that you can copy or send. The other tabs show sample data for now and work without the backend.
+
+## What you need
+
+- Windows (the database script is for Windows only)
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) 20.9 or newer
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which also installs Python if it is missing
+- An Azure Foundry endpoint, key and model deployment, to read scans and photos. Without them, only files
+  that already contain text can be read.
+- Microsoft Office or LibreOffice, only if you want to upload Word or PowerPoint files
+
+You do not need to install PostgreSQL. The setup below downloads it into the project folder.
+
+## Install (once)
+
+Use PowerShell.
+
+**1. Clone the project**
+
+```powershell
+git clone https://github.com/alifarman007/commercial-and-logistics-tower.git
+cd commercial-and-logistics-tower
+```
+
+**2. Set up the backend**
+
+```powershell
+cd backend
+uv sync
+copy .env.example .env
+```
+
+Open `backend/.env` and fill in the Azure values:
+
+```ini
+AZURE_FOUNDRY_ENDPOINT=your endpoint
+AZURE_FOUNDRY_API_KEY=your key
+AZURE_FOUNDRY_DEPLOYMENT=your deployment name
+```
+
+Then create the database (downloads about 390 MB):
+
+```powershell
+uv run python scripts/local_postgres.py setup
+```
+
+**3. Set up the frontend**
+
+```powershell
+cd ../frontend
+npm install
+```
+
+## Run
+
+Open two terminals in the project folder and keep both open.
+
+**Terminal 1: backend** (also starts the database)
+
+```powershell
+cd backend
+uv run python scripts/dev.py
+```
+
+**Terminal 2: frontend**
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Now open <http://localhost:3000>. The API documentation is at <http://127.0.0.1:8000/docs>.
+
+To stop, press `Ctrl+C` in each terminal. The database keeps running in the background. To stop it too, run
+this in `backend`:
+
+```powershell
+uv run python scripts/local_postgres.py stop
+```
+
+## If something does not work
+
+| Problem | What to do |
+|---|---|
+| Scans and photos are not read | Check the Azure values: run `uv run python scripts/check_azure.py` in `backend`. It makes two small paid requests. |
+| The OCR AI Agent cannot reach the backend | Check that terminal 1 is still running. |
+| A change in `.env` has no effect | Restart the backend. |
+| Port 5432 is already used by another PostgreSQL | Change the port in `DATABASE_URL` in `backend/.env`, then run the database setup again. |
+
+The app has no login yet, so use it only on your own computer for now.
+
+## More details
+
+- [backend/README.md](backend/README.md): settings, API, costs, tests
+- [frontend/README.md](frontend/README.md): folders, design, common changes
