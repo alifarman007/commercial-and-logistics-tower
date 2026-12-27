@@ -27,15 +27,17 @@ import { Popover } from "@/components/shell/popover";
 import { cx } from "@/lib/cx";
 import { prefersCalm } from "@/lib/media";
 import { deleteDocument, exportUrl, isGone, isOffline, readAgain, serviceUrl } from "./api";
-import { copy, type Copy } from "./copy";
+import { copy, fieldsCopy, type Copy } from "./copy";
 import { FieldList } from "./field-list";
 import ocr from "./ocr.module.css";
 import { PageView } from "./page-view";
-import { FileButton, KindIcon, Message, pagesOf, StatusText, ToolButton } from "./parts";
+import { FileButton, KindIcon, Message, pagesOf, plural, StatusText, ToolButton } from "./parts";
+import { SelectionBar } from "./selection-bar";
 import { BlankSheet, Sheet } from "./sheet";
-import { targetsOf, type Target } from "./targets";
+import { isDoubtful, targetsOf, type Target } from "./targets";
 import type { Box, DocumentDetail, PageLayout, PageSummary } from "./types";
 import { isBusy, useDocument, useNow, usePage } from "./use-ocr";
+import { useSelection } from "./use-selection";
 import type { Uploads } from "./use-uploads";
 
 type Side = "source" | "result";
@@ -64,6 +66,7 @@ export function DocumentView({
   const { layout, loading, error: pageError, retry } = usePage(document, page);
   const targets = useMemo(() => (layout ? targetsOf(layout) : []), [layout]);
   const trust = useMemo(() => layout && trustIn(layout, targets), [layout, targets]);
+  const selection = useSelection(id, document, layout, reload);
 
   const [view, setView] = useState<View>("document");
   const [side, setSide] = useState<Side>("result"); // phones show one side at a time
@@ -113,10 +116,15 @@ export function DocumentView({
   };
   const copyTarget = ({ label, text, doubtful }: Target) =>
     void copyNamed({ text }, label ?? text, doubtful);
+  const copySelected = () => {
+    const fields = selection.selected.map(({ field }) => field);
+    const doubtful = fields.some(({ confidence }) => isDoubtful(confidence));
+    return copyNamed(fieldsCopy(fields), plural(fields.length, "field"), doubtful);
+  };
   const again = async (mode: "auto" | "vision", only?: number) => {
     setPointed(null);
     try {
-      await readAgain(id, mode, only);
+      selection.keepRead(await readAgain(id, mode, only));
     } catch (reason) {
       say(reason instanceof Error ? reason.message : "That did not work");
     }
@@ -140,6 +148,13 @@ export function DocumentView({
     if (document.error) notes.unshift(document.error.message);
   }
 
+  const ticked = new Set(
+    selection.selected.flatMap((item) => (item.page === layout?.page_number ? item.field.id : [])),
+  );
+  const { state } = selection.delivery ?? {};
+  const barShows =
+    view === "fields" || selection.selected.length > 0 || state === "sending" || state === "failed";
+
   const size = page ?? A4;
   const sheet = {
     width: size.width,
@@ -147,11 +162,17 @@ export function DocumentView({
     scale,
     targets,
     active,
+    ticked,
     onCopy: copyTarget,
   };
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.75rem)] min-h-110 flex-col gap-3.5 px-[clamp(0.75rem,1.7vw,1.75rem)] pt-4 pb-24 desk:h-dvh desk:py-5">
+    <div
+      className={cx(
+        "relative flex h-[calc(100dvh-3.75rem)] flex-col gap-3.5 px-[clamp(0.75rem,1.7vw,1.75rem)] pt-4 pb-24 desk:h-dvh desk:py-5",
+        barShows ? "min-h-150 md:min-h-130 desk:min-h-110" : "min-h-110", // low windows scroll
+      )}
+    >
       <header className="relative z-10 flex items-center gap-3 sm:gap-4">
         <ToolButton
           aria-label="All documents"
@@ -194,7 +215,7 @@ export function DocumentView({
         ]}
       />
 
-      <div className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
+      <div className="relative grid min-h-0 flex-1 gap-3.5 md:grid-cols-2">
         <Pane
           label="Your document"
           hidden={side !== "source"}
@@ -292,6 +313,9 @@ export function DocumentView({
               layout={layout}
               targets={targets}
               pending={reading}
+              ticked={ticked}
+              locked={page?.status !== "completed" || state === "sending"}
+              onSelect={selection.select}
               onPoint={point("list")}
               onCopy={copyNamed}
             />
@@ -327,7 +351,21 @@ export function DocumentView({
             </BlankSheet>
           )}
         </Pane>
+
+        <p
+          role="status"
+          className={cx(
+            "pointer-events-none absolute bottom-3 left-1/2 z-40 w-max max-w-full -translate-x-1/2 rounded-[1.25rem] bg-ink px-4.5 py-2 text-center text-small font-[620] text-balance text-page shadow-[0_20px_50px_-10px_#000] transition duration-300 ease-swiss",
+            said ? "opacity-100" : "translate-y-2 opacity-0",
+          )}
+        >
+          {said}
+        </p>
       </div>
+
+      {barShows && (
+        <SelectionBar selection={selection} page={page?.page_number} onCopy={copySelected} />
+      )}
 
       {notes.length > 0 && (
         <Notes
@@ -349,16 +387,6 @@ export function DocumentView({
           onChange={panes.changeZoom}
         />
       </footer>
-
-      <p
-        role="status"
-        className={cx(
-          "pointer-events-none fixed bottom-24 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-[1.25rem] bg-ink px-4.5 py-2 text-center text-small font-[620] text-balance text-page shadow-[0_20px_50px_-10px_#000] transition duration-300 ease-swiss desk:bottom-18 desk:left-[calc(50%+8.5rem)]",
-          said ? "opacity-100" : "translate-y-2 opacity-0",
-        )}
-      >
-        {said}
-      </p>
     </div>
   );
 }

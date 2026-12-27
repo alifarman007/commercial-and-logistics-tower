@@ -24,10 +24,12 @@ from app.schemas.document import (
     ErrorResponse,
     PageDetail,
     PageSummary,
+    Selection,
+    SentFields,
     TokenUsage,
 )
 from app.schemas.layout import ImageElement, PageLayout
-from app.services import documents, storage
+from app.services import documents, sending, storage
 
 router = APIRouter(
     prefix="/documents",
@@ -139,6 +141,21 @@ async def reprocess_document(
     document = await documents.reprocess(session, document_id, ocr_mode, page)
     _wake_worker(request)
     return _detail(request, document, await documents.page_overview(session, document_id))
+
+
+@router.post(
+    "/{document_id}/send",
+    summary="Send selected fields to the connected system",
+    responses={code: {"model": ErrorResponse} for code in (409, 502, 503, 504)},
+)
+async def send_fields(
+    session: SessionDep, settings: SettingsDep, document_id: uuid.UUID, selection: Selection
+) -> SentFields:
+    """Posts the fields as JSON to `SEND_FIELDS_URL`. The answer is the JSON that was accepted there.
+
+    Give every field as its page shows it. If one of them has changed since, nothing is sent.
+    """
+    return await sending.send_fields(session, document_id, selection.fields, settings)
 
 
 @router.get("/{document_id}/pages/{page_number}", summary="One page: everything needed to redraw it")

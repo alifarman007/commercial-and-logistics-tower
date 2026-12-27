@@ -1,5 +1,6 @@
 import type {
   DocumentDetail,
+  DocumentField,
   DocumentSummary,
   Health,
   PageLayout,
@@ -94,6 +95,35 @@ export const readAgain = (id: string, mode: "auto" | "vision", page?: number) =>
   call<DocumentDetail>(`${at(id)}/reprocess?ocr_mode=${mode}${page ? `&page=${page}` : ""}`, {
     method: "POST",
   });
+
+/**
+ * Passes fields on to the connected system, as JSON. Their content goes along, because the service
+ * only sends what is still the same there.
+ */
+export const sendFields = (id: string, fields: { page: number; field: DocumentField }[]) =>
+  call<{ sent_at: string }>(`${at(id)}/send`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      fields: fields.map(({ page, field: { id, key, label, value } }) => ({
+        page,
+        id,
+        key,
+        label,
+        value,
+      })),
+    }),
+  });
+
+/** What to say when `sendFields` failed. Sometimes only the answer got lost, and the fields arrived. */
+export function unsentNote({ code, message }: OcrError) {
+  // Something between this app and the browser answered, so there is no better reason.
+  if (code === "unknown") {
+    return "Not sure if it was sent. Please check with the receiver before you send again.";
+  }
+  const maybe = ["receiver_no_answer", OFFLINE, "internal_error"].includes(code);
+  return `${maybe ? "Not sure if it was sent." : "Not sent."} ${message}`;
+}
 
 /** Sends one file. `onProgress` gets the part that has been sent, from 0 to 1. */
 export function uploadDocument(file: File, onProgress: (share: number) => void) {

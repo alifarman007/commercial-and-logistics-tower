@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from app.core.config import Settings
 
@@ -44,3 +45,30 @@ def test_empty_values_in_the_env_file_mean_default(tmp_path, monkeypatch):
     assert loaded.api_key is None
     assert loaded.storage_dir.name == "storage"
     assert loaded.cors_origins == ["https://a.example", "https://b.example"]
+
+
+@pytest.mark.parametrize("line", ["Authorization: Bearer abc", "X-API-Key:abc", "x_key: a:b c"])
+def test_header_for_the_receiver(line):
+    loaded = settings(send_fields_url="https://erp.example/in?sig=secret", send_fields_header=line)
+    assert loaded.send_fields_header.get_secret_value() == line
+    assert str(loaded.send_fields_url) == "https://erp.example/in?sig=secret"
+    assert "secret" not in repr(loaded)
+    assert "abc" not in repr(loaded)
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"send_fields_url": "erp.example/secret"},
+        {"send_fields_url": "ftp://erp.example/secret"},
+        {"send_fields_header": "Bearer secret"},
+        {"send_fields_header": "X-Key: "},
+        {"send_fields_header": "X-Key: secret\nX-Other: 1"},
+        {"send_fields_header": "X-Key: sécret"},
+    ],
+)
+def test_wrong_receiver_is_refused_without_showing_it(wrong):
+    with pytest.raises(ValidationError) as caught:
+        settings(**wrong)
+    assert next(iter(wrong)) in str(caught.value)
+    assert "cret" not in str(caught.value)

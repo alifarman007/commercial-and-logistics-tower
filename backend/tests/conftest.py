@@ -37,6 +37,8 @@ os.environ.update(
     MAX_PAGES="50",
     API_KEY="",
     WORKER_CONCURRENCY="2",
+    # Nobody listens there. An empty value would leave the address of backend/.env in place.
+    SEND_FIELDS_URL="http://127.0.0.1:9/",
 )
 
 

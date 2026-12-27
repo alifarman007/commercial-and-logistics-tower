@@ -38,7 +38,8 @@ With both on one computer nothing has to be set. Otherwise copy `.env.example` t
 | `OCR_ALLOWED_HOSTS` | Other names under which this app is opened, for example `tower.example.com,192.168.1.20`. Default: only this computer |
 
 - The browser only talks to `/api/ocr/...` of this app. `src/app/api/ocr/[...path]/route.ts` passes the requests on and adds the key, so the key never reaches the browser.
-- This app has no login yet. Whoever can open it can read, upload and delete documents, and every upload costs money at Azure. So the OCR AI Agent answers only when the app is opened as `localhost`. Other names have to be added to `OCR_ALLOWED_HOSTS`. That is no replacement for a login: `npm run dev` and `npm start` can be reached from the whole network, and a program can send any name. Put a login in front of the app before you use it in a network.
+- Under Fields, people tick one or many fields, also on several pages, and copy or send them together. Send passes them to the backend, which delivers them as JSON to `SEND_FIELDS_URL` (see "Sending fields" in `../backend/README.md`).
+- This app has no login yet. Whoever can open it can read, upload and delete documents and send their fields, and every upload costs money at Azure. So the OCR AI Agent answers only when the app is opened as `localhost`. Other names have to be added to `OCR_ALLOWED_HOSTS`. That is no replacement for a login: `npm run dev` and `npm start` can be reached from the whole network, and a program can send any name. Put a login in front of the app before you use it in a network.
 - `page-view.tsx` draws a page with the same rules as `backend/app/export/html.py`. Change both together.
 
 ## Stack
@@ -62,7 +63,7 @@ src/
 │   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
 │   ├── home/               the crane
-│   ├── ocr/                upload, the document beside its result, fields, and the sample scan
+│   ├── ocr/                upload, the document beside its result, fields to copy and send, and the sample scan
 │   ├── work-items/
 │   ├── virtual-staff/
 │   ├── exceptions/

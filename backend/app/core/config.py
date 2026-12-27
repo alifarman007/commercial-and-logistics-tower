@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -15,6 +15,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 # Options that only PostgreSQL's own client library knows; hosting providers add them to their URLs.
 _LIBPQ_ONLY = {"channel_binding", "gssencmode", "connect_timeout", "application_name"}
+_HEADER_LINE = re.compile(r"[\w-]+: *[!-~](?:[ -~]*[!-~])?", re.ASCII)
 
 
 class Settings(BaseSettings):
@@ -55,6 +56,10 @@ class Settings(BaseSettings):
     allowed_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1", "::1"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # Where selected fields are sent. The address can contain a key, so it is not shown either.
+    send_fields_url: Annotated[HttpUrl | None, Field(repr=False)] = None
+    send_fields_header: SecretStr | None = None
+
     # Worker
     worker_enabled: bool = True
     worker_concurrency: Annotated[int, Field(ge=1, le=16)] = 2
@@ -79,6 +84,13 @@ class Settings(BaseSettings):
         if "sslmode" in options:
             options["ssl"] = options.pop("sslmode")
         return url.set(query=options).render_as_string(hide_password=False)
+
+    @field_validator("send_fields_header")
+    @classmethod
+    def _one_header_line(cls, value: SecretStr | None) -> SecretStr | None:
+        if value and not _HEADER_LINE.fullmatch(value.get_secret_value()):
+            raise ValueError("must be one header line such as Authorization: Bearer abc")
+        return value
 
     @field_validator("storage_dir", "soffice_path")
     @classmethod

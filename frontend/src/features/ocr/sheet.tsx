@@ -14,6 +14,7 @@ export function Sheet({
   scale,
   targets,
   active,
+  ticked,
   tip,
   marks,
   reading,
@@ -27,6 +28,8 @@ export function Sheet({
   scale: number;
   targets: Target[];
   active: Target | null;
+  /** The ids of the selected fields. */
+  ticked: ReadonlySet<string>;
   /** The pointer is on this side, so this side explains what a click does. */
   tip: boolean;
   /** Shows where all fields are, and what the AI was not sure about. */
@@ -76,6 +79,21 @@ export function Sheet({
             style={at(target.box)}
           />
         ))}
+      {marked.map(
+        ({ kind, id, box, doubtful }) =>
+          kind === "field" &&
+          ticked.has(id) && (
+            <span
+              key={id}
+              aria-hidden
+              className={cx(
+                "pointer-events-none absolute rounded-[3px] bg-[#23dafc]/35 outline-[1.5px]",
+                doubtful ? "outline-[#e8503a] outline-dashed" : "outline-[#0b7f97]",
+              )}
+              style={at(box)}
+            />
+          ),
+      )}
       {active && (
         <span
           aria-hidden

@@ -1,16 +1,19 @@
 import { Check, Copy as CopyIcon, Table2 } from "lucide-react";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { fieldsCopy, tableCopy, type Copy } from "./copy";
-import { Message, ToolButton } from "./parts";
+import { Message, TickBox, ToolButton, useDone } from "./parts";
 import { cellId, isDoubtful, labelOf, rowsOf, type Target } from "./targets";
-import type { PageLayout, Table } from "./types";
+import type { DocumentField, PageLayout, Table } from "./types";
 
 /** All fields and tables of a page as a list. Pointing at one shows it on the page. */
 export function FieldList({
   layout,
   targets,
   pending,
+  ticked,
+  locked,
+  onSelect,
   onPoint,
   onCopy,
 }: {
@@ -18,6 +21,11 @@ export function FieldList({
   targets: Target[];
   /** The AI is still looking for fields. */
   pending: boolean;
+  /** The ids of the selected fields. */
+  ticked: ReadonlySet<string>;
+  /** The selection cannot be changed now. */
+  locked: boolean;
+  onSelect: (fields: DocumentField[], on: boolean) => void;
   onPoint: (target: Target | null) => void;
   onCopy: (copy: Copy, name: string) => Promise<boolean>;
 }) {
@@ -47,17 +55,40 @@ export function FieldList({
             title="Fields"
             count={fields.length}
             onCopy={() => onCopy(fieldsCopy(fields), "All fields")}
-          />
+          >
+            <TickBox
+              className="-mr-0.5 items-center self-stretch"
+              aria-label="Select all fields on this page"
+              checked={ticked.size === fields.length}
+              some={ticked.size > 0 && ticked.size < fields.length}
+              disabled={locked}
+              onChange={(event) => onSelect(fields, event.target.checked)}
+            />
+          </ListHeader>
           <ul className="border-b border-line">
             {fields.map((field) => {
               const label = labelOf(field);
+              const point = (on: boolean) => onPoint((on && places.get(field.id)) || null);
               return (
-                <li key={field.id} className="border-t border-line">
+                <li
+                  key={field.id}
+                  onPointerEnter={() => point(true)}
+                  onPointerLeave={() => point(false)}
+                  onFocus={() => point(true)}
+                  onBlur={() => point(false)}
+                  className="flex border-t border-line transition-colors has-checked:bg-plate"
+                >
+                  <TickBox
+                    className="pt-3.5"
+                    aria-label={`Select ${label}: ${field.value}`}
+                    checked={ticked.has(field.id)}
+                    disabled={locked}
+                    onChange={(event) => onSelect([field], event.target.checked)}
+                  />
                   <CopyRow
                     label={label}
                     value={field.value}
                     doubtful={isDoubtful(field.confidence)}
-                    onPoint={(on) => onPoint((on && places.get(field.id)) || null)}
                     onCopy={() => onCopy({ text: field.value }, label)}
                   />
                 </li>
@@ -80,33 +111,23 @@ export function FieldList({
   );
 }
 
-function useDone() {
-  const [done, setDone] = useState(false);
-  return [
-    done,
-    (copied: Promise<boolean>) =>
-      void copied.then((worked) => {
-        if (!worked) return;
-        setDone(true);
-        setTimeout(() => setDone(false), 1400);
-      }),
-  ] as const;
-}
-
 function ListHeader({
   title,
   count,
   hint,
   onCopy,
+  children,
 }: {
   title: string;
   count?: number;
   hint?: string;
   onCopy: () => Promise<boolean>;
+  children?: ReactNode;
 }) {
   const [done, run] = useDone();
   return (
     <header className="flex items-center gap-3 pb-3">
+      {children}
       <h3 className="truncate heading text-[1.125rem]">{title}</h3>
       {count !== undefined && <span className="text-small text-dim tabular-nums">{count}</span>}
       <ToolButton className="ml-auto" title={hint} onClick={() => run(onCopy())}>
@@ -127,13 +148,11 @@ function CopyRow({
   label,
   value,
   doubtful,
-  onPoint,
   onCopy,
 }: {
   label: string;
   value: string;
   doubtful: boolean;
-  onPoint: (on: boolean) => void;
   onCopy: () => Promise<boolean>;
 }) {
   const [done, run] = useDone();
@@ -141,11 +160,7 @@ function CopyRow({
     <button
       type="button"
       onClick={() => run(onCopy())}
-      onPointerEnter={() => onPoint(true)}
-      onPointerLeave={() => onPoint(false)}
-      onFocus={() => onPoint(true)}
-      onBlur={() => onPoint(false)}
-      className="group relative grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-0.5 rounded-md px-2.5 py-2.75 text-left transition-colors hover:bg-hover focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto]"
+      className="group relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-0.5 rounded-md px-2.5 py-2.75 text-left transition-colors hover:bg-white/4 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] md:max-desk:grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_auto]"
     >
       <span className="pt-0.5 text-small text-dim max-sm:col-span-2">{label}</span>
       <span className="min-w-0 font-[550] break-words whitespace-pre-line text-ink">

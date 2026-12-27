@@ -14,7 +14,7 @@ import type { DocumentDetail, DocumentSummary, PageLayout, PageSummary } from ".
 export const isBusy = ({ status }: DocumentSummary) =>
   status === "queued" || status === "processing";
 
-const toOcrError = (error: unknown) =>
+export const toOcrError = (error: unknown) =>
   error instanceof OcrError ? error : new OcrError("unknown", "Something went wrong.");
 
 /**

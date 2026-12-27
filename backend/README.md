@@ -45,6 +45,8 @@ Word and PowerPoint files need Microsoft Office or LibreOffice on the same compu
 | `API_KEY` | When set, every document request needs it in the `X-API-Key` header. |
 | `ALLOWED_HOSTS` | Without an `API_KEY`, the API answers only when it is called by one of these names. |
 | `CORS_ORIGINS` | Web addresses that may call the API from a browser. |
+| `SEND_FIELDS_URL` | Where the Send button delivers the selected fields. See [Sending fields](#sending-fields). |
+| `SEND_FIELDS_HEADER` | One header line for the receiver, if it asks for a key: `Authorization: Bearer abc123`. |
 
 All settings are explained in `.env.example`. Restart the service after a change.
 
@@ -69,6 +71,7 @@ frontend can generate its types.
 | `GET /documents/{id}/text` | Plain text that follows the layout. |
 | `GET /documents/{id}/file` | The uploaded file. |
 | `POST /documents/{id}/reprocess` | Read it again, optionally with another `ocr_mode`. With `page`, only that page and the pages that failed. |
+| `POST /documents/{id}/send` | Send selected fields to `SEND_FIELDS_URL`. Answers with the JSON that was accepted there. |
 | `DELETE /documents/{id}` | Delete the document and all its files. |
 | `GET /upload-rules` | Accepted file types and limits, for the upload form. |
 | `GET /health` | Is the service working (`database`, `worker`), and is Azure configured? |
@@ -119,6 +122,52 @@ and `<iframe>` cannot send it. Let the frontend's server pass the requests on an
 The OCR AI Agent tab in `../frontend` does all of this: `src/features/ocr/page-view.tsx` draws the page, and
 `src/app/api/ocr` passes the requests on.
 
+## Sending fields
+
+In the OCR AI Agent tab, people select fields and press Send. The backend then posts them as JSON to
+`SEND_FIELDS_URL`:
+
+```json
+{
+  "document_id": "6f1c2c1e-8a34-4c1f-9b51-2f0a7d9e4c11",
+  "filename": "shipment.pdf",
+  "sent_at": "2026-12-27T08:32:10Z",
+  "fields": [
+    { "page": 1, "key": "invoice_no", "label": "Invoice No:", "value": "INV-1042", "confidence": null },
+    { "page": 2, "key": "container_no", "label": "Container No", "value": "MSKU 718204 5", "confidence": 0.98 }
+  ]
+}
+```
+
+To see it work before there is a real receiver:
+
+```powershell
+uv run python scripts/example_receiver.py        # shows every JSON that arrives
+```
+
+Set `SEND_FIELDS_URL=http://127.0.0.1:8100` in `.env`, restart the backend, and press Send.
+
+For the program that receives the fields:
+
+- Answer with a 2xx status once the fields are stored. Every other status, also a redirect, counts as refused.
+  Without an answer within 20 seconds, or with `502` or `504` from a gateway in front of the program, the person
+  is told that it is not sure whether the fields arrived.
+- Nothing is sent a second time by itself. When a person sends a document again, `sent_at` tells which is newer.
+- `page` counts from 1. In an Excel file, empty and hidden sheets have no page and a long sheet has several. The
+  names are in `pages` of `GET /documents/{id}`.
+- The AI chooses the names in `key`. They can differ between documents, and one name can appear several times.
+- `label` is the name as it is printed. It is null when no separate name was found, and can then be part of
+  `value`: `Invoice No. INV-1042`.
+- `value` is the text as it is printed, also for amounts and dates. Line breaks are `\n`.
+- `confidence` is explained above.
+
+Before it sends, the backend compares every field with its stored result. If one is no longer the same because
+its page was read again, or if the page is still being read, the answer is `409` and nothing is sent.
+
+If this computer reaches the internet through a proxy and the receiver is in your own network, put its host into
+the environment variable `NO_PROXY` of Windows (not into `.env`), and set `HTTP_PROXY` and `HTTPS_PROXY` there
+too. With `NO_PROXY` alone, the proxy from the Windows settings is no longer used at all, also not for Azure.
+
 ## Cost, time and limits
 
 Measured with GPT-6.3 Astra in December 2026, on synthetic shipping documents:
@@ -150,13 +199,13 @@ app/
   core/         settings, errors, logging
   db/ models/   database connection and tables
   schemas/      the layout contract (layout.py) and API types
-  services/     documents and stored files
+  services/     documents, stored files, sending fields
   extractors/   one reader per kind of file: PDF, spreadsheet, image, Office, text
   vision/       the AI agent: Azure client, prompts, pixel analysis, page assembly
   worker/       job queue in PostgreSQL and the processing of a document
   export/       HTML and plain text
 alembic/        database migrations
-scripts/        start, local PostgreSQL, Azure check
+scripts/        start, local PostgreSQL, Azure check, example receiver
 tests/
 ```
 
@@ -181,4 +230,8 @@ that speaks the real protocol, so they need no key and cost nothing.
 | `azure_rate_limited` | Raise the deployment's quota in Foundry or lower `OCR_PAGE_CONCURRENCY`, then reprocess. |
 | `content_filtered` | Azure's content filter blocked a page. An administrator can adjust it for the deployment. |
 | Right look, but copied text is gibberish | The file has a faulty font. Upload it with `ocr_mode=vision`. |
+| `send_not_configured` | Set `SEND_FIELDS_URL` in `.env` and restart. |
+| `receiver_unreachable` | The log of the backend names the reason. `All connection attempts failed`: nothing accepts connections at that address and port. |
+| `receiver_refused` | The number is the answer of the receiver, or of a proxy in between. `401` or `403`: check `SEND_FIELDS_HEADER`. `404` or `3xx`: check `SEND_FIELDS_URL`. |
+| `receiver_no_answer` | Check at the receiver whether the fields arrived. If it happens at once, check whether the address needs `https://`. |
 | `/health` answers `503` | PostgreSQL is not running: `uv run python scripts/local_postgres.py start`. |

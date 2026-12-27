@@ -1,8 +1,9 @@
-"""What the API returns about documents. The page layout itself is in ``schemas/layout.py``."""
+"""What the API returns about documents, and the fields that are sent. The page layout itself is in
+``schemas/layout.py``."""
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -74,6 +75,43 @@ class DocumentList(BaseModel):
 
 class PageDetail(PageSummary):
     layout: PageLayout | None
+
+
+class SelectedField(BaseModel):
+    """A field exactly as the page shows it. It is sent only while that is still what is stored."""
+
+    page: Annotated[int, Field(ge=1, le=2**31 - 1)]
+    id: str
+    key: str
+    label: str | None
+    value: str
+
+
+class Selection(BaseModel):
+    fields: list[SelectedField] = Field(min_length=1)
+
+
+class SentField(BaseModel):
+    page: int
+    key: str = Field(
+        description="Name that the AI gave the field, e.g. 'invoice_number'. It can appear several times"
+    )
+    label: str | None = Field(
+        description="The name as it is printed. Null when no separate one was found; it can then be part of the value"
+    )
+    value: str = Field(description="The text as it is printed")
+    confidence: float | None = Field(
+        description="Null when read directly from the file. Below 0.7 a person should check the value"
+    )
+
+
+class SentFields(BaseModel):
+    """The JSON that arrives at SEND_FIELDS_URL."""
+
+    document_id: uuid.UUID
+    filename: str
+    sent_at: datetime
+    fields: list[SentField] = Field(description="In the order of the pages and of the fields on them")
 
 
 class FileTypeInfo(BaseModel):

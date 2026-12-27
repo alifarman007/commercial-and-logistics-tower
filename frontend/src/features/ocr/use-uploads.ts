@@ -5,7 +5,7 @@ import type { DocumentDetail, UploadRules } from "./types";
 export type Uploads = {
   /** The file that is being sent, and how much of it, from 0 to 1. */
   current: { name: string; share: number; waiting: number } | null;
-  /** Why files were not accepted. */
+  /** Why files were not accepted, and fields not sent. */
   problems: string[];
   /** Grows with every finished upload. */
   finished: number;
@@ -29,10 +29,13 @@ const sameExtension = (one: string, other: string) =>
   one.replace(/^\./, "").toLowerCase() === other.replace(/^\./, "");
 
 type Sent = (document: DocumentDetail | null) => void;
-type State = Pick<Uploads, "current" | "problems" | "finished">;
+type State = Pick<Uploads, "current" | "problems" | "finished"> & {
+  /** Fields that did not arrive, although their document is no longer open. */
+  unsent: string[];
+};
 
 // Outside of the page, because uploads go on while somebody looks at another tab of the app.
-const initial: State = { current: null, problems: [], finished: 0 };
+const initial: State = { current: null, problems: [], finished: 0, unsent: [] };
 let state = initial;
 let page: Sent | null = null;
 const listeners = new Set<() => void>();
@@ -46,6 +49,10 @@ function subscribe(notify: () => void) {
   listeners.add(notify);
   return () => listeners.delete(notify);
 }
+
+/** The message stays until somebody closes it, also when files are uploaded in the meantime. */
+export const tellUnsent = (problem: string) =>
+  change({ unsent: [...new Set([...state.unsent, problem])] });
 
 async function send(files: File[]) {
   const [first] = files;
@@ -104,8 +111,9 @@ export function useUploads(onSent: Sent): Uploads {
   }, []);
   return {
     ...uploads,
+    problems: [...uploads.unsent, ...uploads.problems],
     send: (files) => void send(files),
-    dismiss: () => change({ problems: [] }),
+    dismiss: () => change({ problems: [], unsent: [] }),
   };
 }
 
