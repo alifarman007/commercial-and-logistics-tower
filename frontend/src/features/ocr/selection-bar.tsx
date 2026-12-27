@@ -1,4 +1,10 @@
-import { Check, Copy as CopyIcon, LoaderCircle, Send, X } from "lucide-react";
+import {
+  CheckIcon as Check,
+  CircleNotchIcon as LoaderCircle,
+  CopyIcon,
+  PaperPlaneTiltIcon as Send,
+  XIcon as X,
+} from "@phosphor-icons/react";
 import { cx } from "@/lib/cx";
 import { plural, ToolButton, useDone } from "./parts";
 import type { Selection } from "./use-selection";

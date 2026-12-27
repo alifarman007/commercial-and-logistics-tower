@@ -1,14 +1,14 @@
 import {
-  Check,
-  CircleAlert,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
-  LoaderCircle,
-  Minus,
-  Presentation,
-  type LucideIcon,
-} from "lucide-react";
+  CheckIcon as Check,
+  CircleNotchIcon as LoaderCircle,
+  FileImageIcon as FileImage,
+  FileTextIcon as FileText,
+  FileXlsIcon as FileSpreadsheet,
+  MinusIcon as Minus,
+  PresentationChartIcon as Presentation,
+  WarningCircleIcon as CircleAlert,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import type { DocumentDetail, DocumentSummary } from "./types";
@@ -16,8 +16,8 @@ import { isBusy } from "./use-ocr";
 
 const looks = {
   main: "bg-cyan text-on-cyan hover:bg-cyan-light px-4 font-[650]",
-  quiet: "text-soft inset-ring inset-ring-line hover:text-white hover:inset-ring-edge px-3",
-  bare: "text-soft hover:text-white hover:bg-hover px-2",
+  quiet: "text-soft inset-ring inset-ring-line hover:text-bright hover:inset-ring-edge px-3",
+  bare: "text-soft hover:text-bright hover:bg-hover px-2",
 };
 
 /** The buttons of the OCR page are smaller than the shared ones, so the document gets the room. */
@@ -67,7 +67,7 @@ export function TickBox({
       />
       <Mark
         aria-hidden
-        strokeWidth={3.5}
+        weight="bold"
         className="pointer-events-none invisible col-start-1 row-start-1 size-4.5 p-0.75 text-on-cyan peer-checked:visible peer-indeterminate:visible forced-colors:text-[CanvasText]"
       />
     </label>
@@ -119,7 +119,7 @@ export function FileButton({
   );
 }
 
-const kindIcons: Record<DocumentSummary["kind"], LucideIcon> = {
+const kindIcons: Record<DocumentSummary["kind"], Icon> = {
   pdf: FileText,
   image: FileImage,
   spreadsheet: FileSpreadsheet,
@@ -135,8 +135,8 @@ export function KindIcon({
   kind: DocumentSummary["kind"];
   className?: string;
 }) {
-  const Icon = kindIcons[kind];
-  return <Icon aria-hidden strokeWidth={1.75} className={cx("shrink-0", className)} />;
+  const Picture = kindIcons[kind];
+  return <Picture aria-hidden className={cx("shrink-0", className)} />;
 }
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;

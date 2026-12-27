@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ContainerGlyph } from "@/components/ui/container-glyph";
 import type { Agent } from "@/data/agents";
 import { tasks } from "@/data/tasks";
-import { AgentFace } from "./agent-face";
+import { AgentIcon } from "./agent-icon";
 
 const delay = (order: number) => ({ animationDelay: `${order * 32}ms` });
 
@@ -11,7 +11,7 @@ export function AgentCard({ agent }: { agent: Agent }) {
   const own = tasks.filter((task) => task.agent === agent.id);
   return (
     <div className="flex flex-col gap-5.5">
-      <AgentFace id={agent.id} awake className="w-33 animate-rise md:w-47.5" />
+      <AgentIcon id={agent.id} active className="size-20 animate-rise md:size-24" />
       <h2 className="animate-rise heading text-[1.625rem] md:text-[2.125rem]" style={delay(1)}>
         {agent.name}
       </h2>

@@ -1,14 +1,14 @@
 "use client";
 
-import { BookOpen, Pause, Play } from "lucide-react";
+import { BookOpenTextIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { LiveDot } from "@/components/ui/live-dot";
 import { cx } from "@/lib/cx";
 import { toggleLive, useLive } from "@/lib/live";
 import { useBlueprint } from "./blueprint-panel";
 
 const row =
-  "group/row flex min-h-15 w-full items-center gap-2.5 border-b border-rule py-2.25 pr-1.5 pl-2.25 text-left transition-colors duration-250 hover:bg-[#0c1826]";
-const icon = "size-4.5 text-soft transition duration-300 group-hover/row:text-cyan";
+  "group/row flex min-h-15 w-full items-center gap-2.5 border-b border-rule py-2.25 pr-1.5 pl-2.25 text-left transition-colors duration-250 hover:bg-hover";
+const icon = "size-5 text-soft transition duration-300 group-hover/row:text-cyan";
 
 /** Live monitoring and the blueprint. In the sidebar, and in the profile menu on small screens. */
 export function WorkforceControls({
@@ -30,20 +30,20 @@ export function WorkforceControls({
       )}
 
       <button type="button" aria-pressed={live} onClick={toggleLive} className={row}>
-        <span className="grid size-4.5 shrink-0 place-items-center">
+        <span className="grid size-5 shrink-0 place-items-center">
           <LiveDot />
         </span>
         <Label
           name="Live monitoring"
           note={live ? "Events streaming normally" : "Paused, press to go live"}
         />
-        <span aria-hidden className="relative size-4.5 shrink-0">
-          <Pause
-            strokeWidth={1.75}
+        <span aria-hidden className="relative size-5 shrink-0">
+          <PauseIcon
+            weight="fill"
             className={cx(icon, "absolute inset-0", !live && "scale-50 rotate-60 opacity-0")}
           />
-          <Play
-            strokeWidth={1.75}
+          <PlayIcon
+            weight="fill"
             className={cx(
               icon,
               "absolute inset-0 text-cyan",
@@ -54,7 +54,7 @@ export function WorkforceControls({
       </button>
 
       <button type="button" aria-haspopup="dialog" onClick={openBlueprint} className={row}>
-        <BookOpen aria-hidden strokeWidth={1.75} className={cx(icon, "shrink-0")} />
+        <BookOpenTextIcon aria-hidden className={cx(icon, "shrink-0")} />
         <Label name="Workforce blueprint" note="Processes · controls · rollout" />
       </button>
     </section>
@@ -64,7 +64,7 @@ export function WorkforceControls({
 function Label({ name, note }: { name: string; note: string }) {
   return (
     <span className="min-w-0 flex-1">
-      <b className="block text-small font-[620] text-[#d3dee8]">{name}</b>
+      <b className="block text-small font-[620] text-ink">{name}</b>
       <small className="block text-micro tracking-[-0.01em] whitespace-nowrap text-dim">
         {note}
       </small>

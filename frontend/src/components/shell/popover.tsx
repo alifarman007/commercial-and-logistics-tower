@@ -56,7 +56,7 @@ export function Popover({
         aria-controls={id}
         onClick={() => setOpenOn(open ? null : pathname)}
         className={cx(
-          "group/pop relative flex items-center text-soft transition duration-200 hover:text-white aria-expanded:text-white",
+          "group/pop relative flex items-center text-soft transition duration-200 hover:text-bright aria-expanded:text-bright",
           place === "below" && "h-11 min-w-11 justify-center rounded-md",
           className,
         )}
@@ -67,7 +67,7 @@ export function Popover({
         id={id}
         hidden={!open}
         className={cx(
-          "absolute z-10 rounded-xl bg-raised p-2.5 shadow-[0_30px_60px_-16px_#000c] inset-ring inset-ring-[#2b3f53]",
+          "absolute z-10 rounded-xl bg-raised p-2.5 shadow-[0_30px_60px_-16px_var(--color-shade)] inset-ring inset-ring-line",
           place === "above"
             ? "inset-x-0 bottom-full mb-2 animate-rise"
             : "top-full right-3 mt-2 w-[calc(100vw-1.5rem)] animate-unfold sm:right-0 sm:w-85",

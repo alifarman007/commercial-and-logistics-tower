@@ -8,7 +8,11 @@ export function Separator() {
           {/* the outer frame has the sidebar colour, so the line stops just before the container */}
           <rect x="-3" y="-3" width="24" height="14" className="fill-nav" />
           <rect width="18" height="8" rx="1.2" className="fill-cyan" />
-          <path d="M4.5 2v4M7.5 2v4M10.5 2v4M13.5 2v4" stroke="#07627a" strokeWidth="1.1" />
+          <path
+            d="M4.5 2v4M7.5 2v4M10.5 2v4M13.5 2v4"
+            className="stroke-on-cyan opacity-45"
+            strokeWidth="1.1"
+          />
         </svg>
       </span>
     </div>

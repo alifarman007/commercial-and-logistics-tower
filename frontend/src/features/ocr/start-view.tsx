@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowRight, FileUp, Trash2 } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  FileArrowUpIcon as FileUp,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { dhakaTime } from "@/lib/clock";
@@ -82,7 +86,7 @@ function DropZone({ uploads: { current, send } }: { uploads: Uploads }) {
             onFiles={send}
             className="h-12 px-5 text-body font-[650]"
           >
-            <FileUp aria-hidden className="size-5" strokeWidth={2} />
+            <FileUp aria-hidden className="size-5" />
             Choose a file
           </FileButton>
         </div>
@@ -206,7 +210,7 @@ function RecentDocument({
             "md:group-hover:opacity-100 md:focus-visible:opacity-100 [@media(hover:hover)]:md:opacity-0",
           )}
         >
-          <Trash2 aria-hidden className="size-4.5" strokeWidth={1.75} />
+          <Trash2 aria-hidden className="size-4.5" />
         </ToolButton>
       )}
     </li>

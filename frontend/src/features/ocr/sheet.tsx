@@ -53,7 +53,7 @@ export function Sheet({
 
   return (
     <div
-      className="relative mx-auto shrink-0 rounded-[2px] bg-white shadow-[0_24px_60px_-24px_#000,0_0_0_1px_#ffffff14]"
+      className="relative mx-auto shrink-0 rounded-[2px] bg-white shadow-[0_24px_60px_-24px_var(--color-shade),0_0_0_1px_var(--color-line)]"
       style={{ width: width * scale, height: height * scale }}
       onPointerMove={(event) => {
         if (!event.buttons) onPoint(under(event)); // not while text is being selected
@@ -124,7 +124,7 @@ function Tip({ target, scale, pageWidth }: { target: Target; scale: number; page
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute z-2 flex max-w-72 items-center gap-2 rounded-sm bg-on-cyan px-2.5 py-1.25 text-micro font-medium whitespace-nowrap text-white shadow-[0_8px_24px_-6px_#000a]"
+      className="pointer-events-none absolute z-2 flex max-w-72 items-center gap-2 rounded-sm bg-on-paper px-2.5 py-1.25 text-micro font-medium whitespace-nowrap text-white shadow-[0_8px_24px_-6px_var(--color-shade)]"
       style={{
         top: below ? (box.y + box.height) * scale + 8 : box.y * scale - 8,
         transform: below ? undefined : "translateY(-100%)",
@@ -155,7 +155,7 @@ export function BlankSheet({
   return (
     <div
       className={cx(
-        "relative mx-auto flex shrink-0 flex-col overflow-hidden rounded-[2px] bg-[#0c1826] inset-ring inset-ring-line",
+        "relative mx-auto flex shrink-0 flex-col overflow-hidden rounded-[2px] bg-hover inset-ring inset-ring-line",
         children != null && "min-h-fit min-w-[min(20rem,100%)]", // a page can be lower than the message
       )}
       style={{ width: width * scale, height: height * scale }}
@@ -170,7 +170,7 @@ export function BlankSheet({
         ))}
       </div>
       {children && (
-        <div className="relative m-auto flex rounded-xl bg-panel/95 shadow-[0_30px_60px_-16px_#000c] inset-ring inset-ring-line">
+        <div className="relative m-auto flex rounded-xl bg-panel/95 shadow-[0_30px_60px_-16px_var(--color-shade)] inset-ring inset-ring-line">
           {children}
         </div>
       )}

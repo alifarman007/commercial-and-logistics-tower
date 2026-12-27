@@ -44,7 +44,7 @@ export function SampleSheet({ document }: { document: SampleDocument }) {
     <svg
       viewBox="0 0 210 297"
       aria-hidden
-      className="block h-auto w-full rounded-xs font-sans shadow-[0_40px_80px_-30px_#000,0_0_0_1px_#ffffff14]"
+      className="block h-auto w-full rounded-xs font-sans shadow-[0_40px_80px_-30px_var(--color-shade),0_0_0_1px_var(--color-line)]"
     >
       <rect width="210" height="297" fill="#f3f5f5" />
       <text

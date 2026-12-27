@@ -1,6 +1,6 @@
 "use client";
 
-import { Hand, RotateCw } from "lucide-react";
+import { ArrowClockwiseIcon, HandPalmIcon } from "@phosphor-icons/react";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { BotFix, LogLine } from "@/data/bots";
@@ -91,7 +91,7 @@ function Body({
               onReplay(failure.at);
             }}
           >
-            <RotateCw aria-hidden className="size-5" strokeWidth={1.75} />
+            <ArrowClockwiseIcon aria-hidden weight="bold" className="size-4.5" />
             Show the failure again
           </Button>
         )}
@@ -196,7 +196,7 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
             aria-invalid={error !== null}
             aria-describedby="fix-hint"
             onChange={() => setError(null)}
-            className="mt-1.5 mb-2 h-12.5 w-full rounded-md border-2 border-on-cyan bg-[#eafbff] px-3.5 text-[1.0625rem] font-semibold focus-visible:outline-on-cyan"
+            className="mt-1.5 mb-2 h-12.5 w-full rounded-md bg-paper px-3.5 text-[1.0625rem] font-semibold text-on-paper focus-visible:outline-on-cyan"
           />
         </>
       )}
@@ -209,11 +209,11 @@ function FixCard({ fix, botId }: { fix: BotFix; botId: string }) {
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button look="dark" type="submit">
-          <RotateCw aria-hidden className="size-5" strokeWidth={1.75} />
+          <ArrowClockwiseIcon aria-hidden weight="bold" className="size-4.5" />
           {fix.type === "field" ? "Save and run again" : "Run this step again"}
         </Button>
         <Button look="dark-outline" onClick={() => fixRun(botId, true)}>
-          <Hand aria-hidden className="size-5" strokeWidth={1.75} />
+          <HandPalmIcon aria-hidden weight="bold" className="size-4.5" />
           Done by hand
         </Button>
       </div>

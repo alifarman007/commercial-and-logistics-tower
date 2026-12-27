@@ -1,4 +1,4 @@
-import { Check, Copy as CopyIcon, Table2 } from "lucide-react";
+import { CheckIcon as Check, CopyIcon, TableIcon as Table2 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { fieldsCopy, tableCopy, type Copy } from "./copy";
@@ -160,7 +160,7 @@ function CopyRow({
     <button
       type="button"
       onClick={() => run(onCopy())}
-      className="group relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-0.5 rounded-md px-2.5 py-2.75 text-left transition-colors hover:bg-white/4 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] md:max-desk:grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_auto]"
+      className="group relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-0.5 rounded-md px-2.5 py-2.75 text-left transition-colors hover:bg-bright/4 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] md:max-desk:grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_auto]"
     >
       <span className="pt-0.5 text-small text-dim max-sm:col-span-2">{label}</span>
       <span className="min-w-0 font-[550] break-words whitespace-pre-line text-ink">
@@ -181,7 +181,7 @@ function CopyRow({
         {done ? (
           <Check aria-hidden className="size-4.5" />
         ) : (
-          <CopyIcon aria-hidden className="size-4.5" strokeWidth={1.75} />
+          <CopyIcon aria-hidden className="size-4.5" />
         )}
         <span className="sr-only">Copy</span>
       </span>

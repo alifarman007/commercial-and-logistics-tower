@@ -1,22 +1,19 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { agentGroups, agents } from "@/data/agents";
 import { cx } from "@/lib/cx";
 import { prefersCalm } from "@/lib/media";
 import { replaceQuery } from "@/lib/query";
 import { AgentCard } from "./agent-card";
-import { AgentFace } from "./agent-face";
+import { AgentIcon } from "./agent-icon";
 
 /** The 14 agents by team, and the chosen one in detail. */
 export function StaffBoard() {
   const params = useSearchParams();
   const chosen = agents.find((agent) => agent.id === params.get("agent")) ?? agents[0]!;
-  const board = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
-
-  useEyesOnPointer(board);
 
   const choose = (id: string) => {
     replaceQuery({ agent: id });
@@ -27,10 +24,7 @@ export function StaffBoard() {
   };
 
   return (
-    <div
-      ref={board}
-      className="grid items-start gap-x-13 gap-y-8 min-[760px]:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)] desk:grid-cols-[minmax(0,1.15fr)_minmax(22.5rem,1fr)]"
-    >
+    <div className="grid items-start gap-x-13 gap-y-8 min-[760px]:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)] desk:grid-cols-[minmax(0,1.15fr)_minmax(22.5rem,1fr)]">
       <div className="max-[759px]:order-1">
         {agentGroups.map((group) => (
           <section
@@ -51,15 +45,14 @@ export function StaffBoard() {
                       aria-pressed={agent === chosen}
                       onClick={() => choose(agent.id)}
                       className={cx(
-                        "group flex w-full flex-col items-center gap-2 rounded-lg px-1 pt-3 pb-2.5 text-center text-small leading-tight transition-colors duration-250 hover:text-white",
-                        agent === chosen ? "bg-raised font-semibold text-white" : "text-soft",
+                        "group flex w-full flex-col items-center gap-2 rounded-lg px-1 pt-3 pb-2.5 text-center text-small leading-tight transition-colors duration-250 hover:text-bright",
+                        agent === chosen ? "bg-raised font-semibold text-bright" : "text-soft",
                       )}
                     >
-                      <AgentFace
+                      <AgentIcon
                         id={agent.id}
-                        awake={agent === chosen}
-                        blinkDelay={(index * 1.7) % 6}
-                        className="w-16 transition-transform duration-400 ease-swiss group-hover:-translate-y-1 desk:w-21"
+                        active={agent === chosen}
+                        className="size-14 desk:size-17"
                       />
                       {agent.shortName}
                     </button>
@@ -80,32 +73,4 @@ export function StaffBoard() {
       </article>
     </div>
   );
-}
-
-/** Every face looks at the pointer. */
-function useEyesOnPointer(board: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (prefersCalm()) return;
-    let request = 0;
-    const look = (event: PointerEvent) => {
-      if (request) return;
-      request = requestAnimationFrame(() => {
-        request = 0;
-        board.current?.querySelectorAll<SVGElement>("[data-face]").forEach((face) => {
-          const box = face.getBoundingClientRect();
-          const x = event.clientX - box.left - box.width / 2;
-          const y = event.clientY - box.top - box.height * 0.6;
-          const distance = Math.hypot(x, y) || 1;
-          const strength = Math.min(1, distance / 160);
-          face.style.setProperty("--eye-x", ((x / distance) * 7 * strength).toFixed(2));
-          face.style.setProperty("--eye-y", ((y / distance) * 4 * strength).toFixed(2));
-        });
-      });
-    };
-    window.addEventListener("pointermove", look, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", look);
-      cancelAnimationFrame(request);
-    };
-  }, [board]);
 }

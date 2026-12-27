@@ -16,7 +16,7 @@ export function StepList({ run, onSelect }: { run: Run; onSelect: (index: number
             <button
               type="button"
               onClick={() => onSelect(index)}
-              className="flex min-h-16.5 w-full items-center gap-4.5 border-b border-line text-left text-[1.125rem] transition-[color,padding] duration-300 ease-swiss hover:pl-2 hover:text-white"
+              className="flex min-h-16.5 w-full items-center gap-4.5 border-b border-line text-left text-[1.125rem] transition-[color,padding] duration-300 ease-swiss hover:pl-2 hover:text-bright"
             >
               <StepDot
                 state={state}

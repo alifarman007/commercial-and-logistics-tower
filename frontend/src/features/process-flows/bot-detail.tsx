@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { PageTitle } from "@/components/ui/page-title";
+import { files } from "@/data/files";
 import { cx } from "@/lib/cx";
 import { isWide, prefersCalm } from "@/lib/media";
 import { replaceQuery } from "@/lib/query";
@@ -24,6 +25,7 @@ const leadColor: Record<StepState, string> = {
 export function BotDetail({ botId }: { botId: string }) {
   const run = useRun(botId);
   const { bot, current, following } = run;
+  const file = files.find(({ id }) => bot.reference === `file ${id}`);
   const params = useSearchParams();
   const step = Number(params.get("step"));
   const selected =
@@ -81,17 +83,27 @@ export function BotDetail({ botId }: { botId: string }) {
         href="/process-flows"
         className="group inline-flex min-h-11 items-center gap-2.5 pr-3 font-[550] text-soft transition-colors hover:text-cyan"
       >
-        <ArrowLeft
+        <ArrowLeftIcon
           aria-hidden
-          strokeWidth={1.75}
-          className="size-5 transition-transform duration-300 ease-swiss group-hover:-translate-x-1"
+          weight="bold"
+          className="size-4.5 transition-transform duration-300 ease-swiss group-hover:-translate-x-1"
         />
         All bots
       </Link>
       <div className="mt-1 mb-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-3.5">
         <PageTitle text={bot.name} size="detail" />
         <p className="text-dim">
-          {bot.where}, {bot.reference}
+          {bot.where},{" "}
+          {file ? (
+            <Link
+              href={`/process-flows/files/${file.id}`}
+              className="text-soft underline decoration-edge underline-offset-[0.3em] transition-colors hover:text-cyan hover:decoration-cyan"
+            >
+              {bot.reference}
+            </Link>
+          ) : (
+            bot.reference
+          )}
         </p>
       </div>
 

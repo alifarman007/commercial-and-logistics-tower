@@ -12,7 +12,7 @@
   --color-transparent: transparent;
   --color-white: #ffffff;
   --color-page: #050e19;
-  --color-nav: #07101b;
+  --color-nav: #0a1523;
   --color-panel: #0a1421;
   --color-raised: #0f1e2e;
   --color-hover: #0f1b2b;
@@ -24,7 +24,7 @@
   --color-soft: #beccd8;
   --color-dim: #8fa2b3;
   --color-menu: #93a5b5;
-  --color-cyan: #23dafc; /* the only accent */
+  --color-cyan: #23dafc; /* the only accent. In the light theme it is Epic blue */
   --color-cyan-light: #7be9fd;
   --color-on-cyan: #032029;
   --color-ok: #63e08f; /* green and red are only for the state of a run */
@@ -32,6 +32,16 @@
   --color-stop: #ff6f61;
   --color-on-stop: #2a0804;
   --color-stop-soft: #ffb3aa;
+  --color-bright: #ffffff; /* text on hover and when chosen */
+  --color-shade: rgb(0 0 0 / 0.8); /* shadows */
+  --color-tint: #0a2c3c; /* quiet accent fill: avatar, icon tiles */
+  --color-tint-edge: #1b627a;
+  --color-steel: #5d7a93; /* drawings */
+  --color-planned: #cfe4ed; /* container of a task that will be automated */
+  --color-people: #142a40; /* container of a task that stays with people */
+  --color-people-edge: #41607c;
+  --color-paper: #ffffff; /* the same in both themes */
+  --color-on-paper: #0f1a3d;
 
   /* Small text has a floor, so it stays readable on small laptops. */
   --text-micro: max(0.8125rem, 10.5px);
@@ -49,6 +59,7 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;
+  --radius-2xl: 1.375rem;
   --radius-full: 9999px;
 
   --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,7 +69,7 @@
   --animate-ride: ride 11s cubic-bezier(0.6, 0, 0.3, 1) infinite;
   --animate-beat: beat 2.4s ease-out infinite;
   --animate-ping-once: ping-ring 2.2s ease-out infinite;
-  --animate-blink: blink 6s infinite;
+  --animate-throb: throb 1.8s ease-in-out infinite;
   --animate-unfold: unfold 480ms var(--ease-swiss);
   --animate-reveal-left: reveal-left 760ms var(--ease-swiss);
   --animate-reveal-top: reveal-top 760ms var(--ease-swiss);
@@ -114,14 +125,10 @@
       opacity: 0;
     }
   }
-  @keyframes blink {
-    0%,
-    95.5%,
-    100% {
-      transform: none;
-    }
-    97.5% {
-      transform: scaleY(0.08);
+  @keyframes throb {
+    50% {
+      transform: scale(0.55);
+      opacity: 0.6;
     }
   }
   @keyframes unfold {
@@ -189,6 +196,210 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* ---------- Light theme ----------
+   Midnight navy and white, with Epic Group's signal blue #155dfc as the accent. */
+
+[data-theme="light"] {
+  --color-page: #ffffff;
+  --color-nav: #0b1a4a;
+  --color-panel: #f5f7fc;
+  --color-raised: #e8eefc;
+  --color-hover: #eef3fd;
+  --color-plate: #e0eaff;
+  --color-line: #dfe5f2;
+  --color-rule: #dfe5f2;
+  --color-edge: #a3b0cf;
+  --color-ink: #0a1230;
+  --color-soft: #3a4666;
+  --color-dim: #59647f;
+  --color-menu: #3a4666;
+  --color-cyan: #155dfc;
+  --color-cyan-light: #0f4ad0;
+  --color-on-cyan: #ffffff;
+  --color-ok: #0b7a55;
+  --color-on-ok: #ffffff;
+  --color-stop: #c6263f;
+  --color-on-stop: #ffffff;
+  --color-stop-soft: #a3182f;
+  --color-bright: #0b1a4a;
+  --color-shade: rgb(11 26 74 / 0.3);
+  --color-tint: #e6eeff;
+  --color-tint-edge: #bdd1ff;
+  --color-steel: #8397c2;
+  --color-planned: #a7c3ff;
+  --color-people: #edf1f9;
+  --color-people-edge: #a3b0cf;
+}
+
+/* The menu, the phone bar, the dock and the opening are navy in the light theme as well,
+   so everything inside them gets light text. */
+.on-nav {
+  color: var(--color-ink);
+}
+
+[data-theme="light"] .on-nav {
+  --color-raised: #14255c;
+  --color-hover: rgb(255 255 255 / 0.06);
+  --color-plate: #1d3273;
+  --color-line: rgb(255 255 255 / 0.15);
+  --color-rule: rgb(255 255 255 / 0.13);
+  --color-edge: rgb(255 255 255 / 0.4);
+  --color-ink: #ffffff;
+  --color-soft: #d5ddf1;
+  --color-dim: #a5b3d8;
+  --color-menu: #c8d2ec;
+  --color-cyan: #8db4ff;
+  --color-on-cyan: #0b1a4a;
+  --color-ok: #5fe0a8;
+  --color-bright: #ffffff;
+  --color-tint: #1d3273;
+  --color-tint-edge: #4a66bf;
+}
+
+/* The new theme opens as a circle, see lib/theme.ts. */
+[data-switching]::view-transition-old(root),
+[data-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The switch itself stays on top and keeps moving meanwhile. */
+[data-switching] .theme-switch {
+  view-transition-name: theme-switch;
+}
+[data-switching]::view-transition-group(theme-switch),
+[data-switching]::view-transition-new(theme-switch) {
+  animation: none;
+}
+[data-switching]::view-transition-old(theme-switch) {
+  display: none;
+}
+
+/* ---------- Theme switch ----------
+   A square key on a track. A small light sits on the edge of the key: cyan below on the left at
+   night, amber on the right by day. It runs along the edge while the key slides. */
+
+@property --light-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 12%;
+}
+@property --light-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+@property --light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #23dafc;
+}
+@property --key-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #22354a;
+}
+@property --key-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #142233;
+}
+
+@layer components {
+  .theme-switch {
+    --move: 520ms cubic-bezier(0.5, 0, 0.15, 1);
+    --turn: 160ms linear 170ms; /* the same moment as TURN in theme-dots.ts */
+    --light: #23dafc;
+    --key-top: #22354a;
+    --key-low: #142233;
+    --light-x: 12%;
+    --light-y: 100%;
+    position: relative;
+    flex-shrink: 0;
+    width: 4.75rem;
+    height: 2.5rem;
+    border-radius: 0.8125rem;
+    background: #040b14;
+    box-shadow:
+      inset 0 1px 3px rgb(0 0 0 / 0.55),
+      inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    transition:
+      --light var(--turn),
+      --key-top var(--turn),
+      --key-low var(--turn),
+      --light-x var(--move),
+      --light-y var(--move),
+      background-color var(--move);
+  }
+
+  .theme-key {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 0.625rem;
+    background: linear-gradient(var(--key-top), var(--key-low));
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.4),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    transition:
+      transform var(--move),
+      box-shadow 200ms;
+
+    & canvas {
+      position: relative;
+    }
+
+    /* the light inside the key, and its white face by day */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--light-x) var(--light-y),
+        color-mix(in srgb, var(--light) 60%, transparent),
+        transparent 62%
+      );
+      opacity: 0.75;
+      transition: opacity 200ms;
+    }
+
+    /* the thin line on its edge, with a soft glow */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.125rem;
+      border: 1.5px solid var(--light);
+      border-radius: 0.75rem;
+      mask: radial-gradient(circle at var(--light-x) var(--light-y), #000 30%, transparent 78%);
+      filter: drop-shadow(0 0 3px var(--light));
+    }
+  }
+
+  [data-theme="light"] .theme-switch {
+    --light: #8db4ff;
+    --key-top: #ffffff;
+    --key-low: #e9eef9;
+    --light-x: 100%;
+    --light-y: 42%;
+    background: #1b2d68;
+  }
+
+  [data-theme="light"] .theme-key {
+    transform: translateX(2.25rem);
+  }
+
+  .theme-switch:hover .theme-key::before {
+    opacity: 1;
+  }
+
+  .theme-switch:active .theme-key {
+    scale: 0.95;
+  }
+}
+
 /* `paused:` styles apply while Live monitoring is paused. */
 @custom-variant paused (&:is([data-paused] *));
 
@@ -201,6 +412,10 @@
   html {
     color-scheme: dark;
     background: var(--color-page);
+
+    &[data-theme="light"] {
+      color-scheme: light;
+    }
   }
 
   @media (width >= 65rem) {
@@ -260,34 +475,163 @@
   padding-inline: clamp(1.125rem, 4.2vw, 4rem);
 }
 
-/* ---------- Menu ----------
-   Hover: the ring opens from the left edge in both directions until its ends meet.
-   It is one dash that grows around the left middle (0.955 of the way round the rectangle). */
+/* ---------- Intro ----------
+   The opening of the app, see src/components/intro. `data-intro` on <html> is hold while the name
+   stands in the middle, move while it flies, open while the page is uncovered, and then gone.
+   All sizes of the name are in em, with the same proportions as the logo in the menu. */
+
+@property --open {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 
 @layer components {
-  .nav-ring rect {
-    x: 1px;
-    y: 1px;
-    width: calc(100% - 2px);
-    height: calc(100% - 2px);
-    rx: 0.5625rem;
-    fill: none;
-    stroke: var(--color-cyan);
-    stroke-width: 1.5;
-    stroke-opacity: 0;
-    stroke-dasharray: 0 1;
-    stroke-dashoffset: -0.955;
-    transition:
-      stroke-dasharray 700ms var(--ease-swiss),
-      stroke-dashoffset 700ms var(--ease-swiss),
-      stroke-opacity 300ms;
+  .intro {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    place-items: center;
+    overflow: hidden;
+    user-select: none;
   }
 
-  @media (hover: hover) {
-    .nav-link:not([aria-current]):hover .nav-ring rect {
-      stroke-opacity: 0.5;
-      stroke-dasharray: 1 0;
-      stroke-dashoffset: -0.455;
+  [data-intro] .intro {
+    display: grid;
+  }
+
+  .intro-backdrop {
+    --ground: var(--color-page);
+    --glow: #0c2a3b;
+    --x: 0px;
+    --y: 0px;
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at center, var(--glow), transparent min(34rem, 62vmax)), var(--ground);
+  }
+
+  [data-theme="light"] .intro-backdrop {
+    --ground: #0b1a4a;
+    --glow: #1f3b8f;
+  }
+
+  /* the hole that uncovers the page, with a thin cyan edge */
+  [data-intro="open"] .intro-backdrop {
+    mask: radial-gradient(
+      circle at var(--x) var(--y),
+      transparent var(--open),
+      #000 calc(var(--open) + 1px)
+    );
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--x) var(--y),
+        transparent var(--open),
+        color-mix(in srgb, var(--color-cyan) 60%, transparent) calc(var(--open) + 1px)
+          calc(var(--open) + 2px),
+        transparent calc(var(--open) + 3px)
+      );
     }
+  }
+
+  .intro-lockup {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.667em;
+    font-size: clamp(2rem, 3.35vw, 4rem);
+    white-space: nowrap;
+  }
+
+  .intro-logo {
+    width: auto;
+    height: 1.636em;
+    max-width: none;
+    animation: intro-show 700ms ease-out backwards;
+  }
+
+  .intro-line {
+    width: 1px;
+    height: 1.818em;
+    background: rgb(255 255 255 / 0.2);
+    animation: intro-line 600ms var(--ease-swiss) 120ms backwards;
+  }
+
+  .intro-name {
+    font-family: var(--font-display);
+    font-weight: 720;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    word-spacing: 0.1em;
+  }
+
+  .intro-word {
+    position: relative;
+    display: inline-block;
+    animation: intro-word 620ms var(--ease-swiss) backwards;
+  }
+
+  /* Phones: the logo above, the name in two lines. */
+  @media (width < 40rem) {
+    .intro-lockup {
+      flex-direction: column;
+      font-size: min(8.2vw, 3rem);
+    }
+
+    .intro-logo {
+      height: 2em;
+    }
+
+    .intro-line {
+      position: absolute;
+      left: 50%;
+      opacity: 0;
+      animation: none;
+    }
+
+    .intro-row {
+      display: block;
+      text-align: center;
+    }
+  }
+
+  /* The page behind waits with its entrance, and the menu shows its logo when the intro has landed. */
+  [data-intro="hold"] :is(main, header) *,
+  [data-intro="move"] :is(main, header) * {
+    animation-play-state: paused !important;
+  }
+
+  [data-intro] [data-brand-part] {
+    visibility: hidden;
+  }
+
+  [data-intro] [data-brand] small {
+    opacity: 0;
+  }
+
+  html[data-intro] {
+    scrollbar-color: transparent transparent;
+  }
+}
+
+@keyframes intro-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    transform: translateX(-0.35em);
   }
 }
