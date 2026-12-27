@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone",
   // Next.js must not write its own notes for coding agents into the project.
   agentRules: false,
   experimental: { agentUpgrade: false },

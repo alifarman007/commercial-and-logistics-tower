@@ -100,6 +100,28 @@ uv run python scripts/local_postgres.py stop
 
 The app has no login yet, so use it only on your own computer for now.
 
+## Deploy normally on the office network
+
+The production frontend runs as a Next.js process on HTTPS port 443 and is reachable from the office network at:
+
+```text
+https://172.24.0.20/
+```
+
+From the `frontend` folder, build and start it with:
+
+```powershell
+npm ci
+npm run build
+node server-https.mjs
+```
+
+The server binds to `0.0.0.0:443`. Windows Firewall must allow inbound TCP 443. The HTTPS certificate is local
+and self-signed, so browsers may show a certificate warning. Ensure another process, such as Caddy, is not
+already using port 443 before starting the portal.
+
+The Docker deployment files remain available for a future container-based deployment.
+
 ## More details
 
 - [backend/README.md](backend/README.md): settings, API, costs, tests
