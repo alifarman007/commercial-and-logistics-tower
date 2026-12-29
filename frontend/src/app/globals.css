@@ -635,3 +635,49 @@
     transform: translateX(-0.35em);
   }
 }
+
+/* ---------- Network on Home ---------- */
+
+@layer components {
+  /* Glass that floats above the network: the question bar, answers and small notes. */
+  .ask-panel {
+    border-radius: 1.125rem;
+    background: color-mix(in srgb, var(--color-panel) 86%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      0 18px 44px -22px var(--color-shade);
+  }
+
+  /* a soft light behind the tower */
+  .network-stage {
+    background: radial-gradient(
+      ellipse 58% 62% at 53% 43%,
+      color-mix(in srgb, var(--color-tint) 62%, var(--color-page)),
+      var(--color-page)
+    );
+  }
+
+  /* Names stay readable where a line runs behind them. */
+  .network-label {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-shadow:
+      0 0 3px var(--color-page),
+      0 0 6px var(--color-page),
+      0 0 9px var(--color-page);
+  }
+
+  .network-tip {
+    transform: translate(0.875rem, -50%);
+
+    &[data-flip] {
+      transform: translate(calc(-100% - 0.875rem), -50%);
+    }
+  }
+
+  /* The bar comes in once the network stands. */
+  .ask-in {
+    animation: rise 700ms var(--ease-swiss) 1.5s backwards;
+  }
+}

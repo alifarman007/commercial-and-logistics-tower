@@ -44,14 +44,13 @@ With both on one computer nothing has to be set. Otherwise copy `.env.example` t
 
 ## Stack
 
-|            |                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework  | Next.js 16.5.3 (App Router), React 19.3.1                                                                                              |
-| Language   | TypeScript, strict                                                                                                                     |
-| Styling    | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                         |
-| Icons      | Phosphor (`@phosphor-icons/react`), the same set as Scan to Drive                                                                      |
-| 3D on Home | three.js, loaded only on that page                                                                                                     |
-| Fonts      | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels). All three are in the repo, nothing loads from outside |
+|           |                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js 16.5.3 (App Router), React 19.3.1                                                                                              |
+| Language  | TypeScript, strict                                                                                                                     |
+| Styling   | Tailwind CSS 4. The theme is in `src/app/globals.css`, there is no config file                                                         |
+| Icons     | Phosphor (`@phosphor-icons/react`), the same set as Scan to Drive                                                                      |
+| Fonts     | Martian Grotesk (headings), Geist (text and numbers), Geist Mono (small labels). All three are in the repo, nothing loads from outside |
 
 ## Where things are
 
@@ -63,7 +62,7 @@ src/
 │   ├── shell/              floating sidebar, profile, theme switch, blueprint, plus the top bar and dock of phones and tablets
 │   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
-│   ├── home/               the crane
+│   ├── home/               the network: network-home.tsx is the page, network/ has the data, layout, drawing and answers
 │   ├── ocr/                upload, the document beside its result, fields to copy and send, and the sample scan
 │   ├── work-items/
 │   ├── virtual-staff/
@@ -86,7 +85,7 @@ src/
 | A task, flow or its wording       | `src/data/tasks.ts`                                                             |
 | What an agent does                | `src/data/agents.ts`                                                            |
 | Bots, their steps and sample runs | `src/data/bots.ts`                                                              |
-| Text of a coming soon page        | the page in `src/app/` (Home is in `src/features/home/home-stage.tsx`)          |
+| Text of a coming soon page        | the page in `src/app/`                                                          |
 
 ### Size
 
@@ -122,11 +121,29 @@ The theme switch is a small key on a track, with a dotted moon for dark and a do
 
 - **The opening** plays when the app is opened or reloaded, not when moving between pages. A click, a key or scrolling skips it. The times are at the top of `src/components/intro/play-intro.ts`. It flies to the parts marked `data-brand` in `brand.tsx`, so keep those marks when you change the logo or the name.
 - **Live monitoring** pauses everything that moves by itself. A bot that someone has just fixed still runs to the end.
-- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`, `/process-flows/files/24018`, `/ocr-ai-agent?doc=<id>&page=2`.
+- **The address keeps the choice**, so a link opens the same thing: `/work-items?task=export-9`, `/virtual-staff?agent=exp08`, `/process-flows/booking?step=3`, `/process-flows/files/24018`, `/process-flows/files?stage=5`, `/ocr-ai-agent?doc=<id>&page=2`.
 - **Reduced motion** on the device switches the animations and the opening off.
-- **No WebGL**: Home shows a flat drawing instead of the 3D crane.
 - Below 1040px the sidebar becomes a dock at the bottom, and Live monitoring and the theme switch move into the profile menu.
 - **Notifications** are built but not shown for now. The part is `src/components/shell/notifications.tsx`.
+
+## Home
+
+One network with everything in it. The tower is in the middle, the agents stand around it, and every task from the work items is one point. It is drawn on a canvas, and the names are normal HTML, so they work with a keyboard and a screen reader.
+
+| On screen              | What it means                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| Lit point              | The task runs by itself                                                                  |
+| Filled point           | To automate                                                                              |
+| Empty point            | Stays with people                                                                        |
+| Point with a ring      | A bot: accent colour running, green done, red stopped, grey waiting                      |
+| Bright beam            | This agent has bots                                                                      |
+| Small container        | A file on its way. More than three files in one stage become one container with a number |
+| Marks around the tower | One for every task, the lit ones run by themselves                                       |
+
+- **It follows the data.** New tasks, flows, bots and files get their place without any drawing work. Only a new agent needs one line in `circle` in `network/graph.ts`.
+- **The question bar** finds files, tasks, agents and bots by their words. This happens in `ask` in `network/ask.ts`. When the semantic search is ready, that function calls it and returns the same `Answer`.
+- **The opening** of the network plays in full once. Coming back to Home plays it faster.
+- The crane from before is still in `home-stage.tsx` and `crane-scene.ts`, but no page uses it. To remove it, delete both files and run `npm uninstall three @types/three`.
 
 ## Connecting real bots
 

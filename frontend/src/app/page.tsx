@@ -1,5 +1,5 @@
-import { HomeStage } from "@/features/home/home-stage";
+import { NetworkHome } from "@/features/home/network-home";
 
 export default function HomePage() {
-  return <HomeStage />;
+  return <NetworkHome />;
 }

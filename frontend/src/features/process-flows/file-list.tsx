@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretRightIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { stages, type FileState, type OrderFile, type StageGroup } from "@/data/files";
@@ -23,8 +23,9 @@ const row = "md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_14.5rem] md:gap-x-5";
 const track = "grid grid-cols-9";
 
 /** Every file on its way from the order to the archive, like trains on one line. */
-export function FileList() {
-  const files = useFiles();
+export function FileList({ stage }: { stage: number | null }) {
+  const all = useFiles();
+  const files = stage === null ? all : all.filter((file) => file.at === stage);
   const [only, setOnly] = useState<FileState | null>(null);
   useEffect(() => playRuns(), []);
 
@@ -48,6 +49,16 @@ export function FileList() {
             {fileWords[state]}
           </Filter>
         ))}
+        {stage !== null && (
+          <Link
+            href="/process-flows/files"
+            aria-label={`Only files at ${stages[stage]!.name}. Show all stages`}
+            className="flex min-h-10 items-center gap-2 rounded-full bg-plate px-4 text-small font-[620] text-cyan"
+          >
+            At {stages[stage]!.name}
+            <XIcon aria-hidden weight="bold" className="size-3.5" />
+          </Link>
+        )}
       </div>
 
       <div className="overflow-clip rounded-xl bg-panel inset-ring inset-ring-line">
@@ -103,7 +114,7 @@ function FileRow({ file, order }: { file: OrderFile; order: number }) {
   return (
     <li
       className="animate-rise border-t border-line max-md:first:border-t-0"
-      style={{ animationDelay: `${order * 30}ms` }}
+      style={{ animationDelay: `${Math.min(order, 14) * 30}ms` }}
     >
       <Link
         href={`/process-flows/files/${id}`}
