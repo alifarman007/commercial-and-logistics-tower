@@ -36,14 +36,14 @@ Start the backend first (see `../backend/README.md`), then this app:
 
 ```bash
 cd ../backend
-uv run python scripts/dev.py     # http://127.0.0.1:8000
+uv run python scripts/dev.py     # http://127.0.0.1:8001
 ```
 
 With both on one computer nothing has to be set. Otherwise copy `.env.example` to `.env.local`:
 
 | Variable            | What it is                                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `OCR_API_URL`       | Address of the backend. Default: `http://127.0.0.1:8000`                                                              |
+| `OCR_API_URL`       | Address of the backend. Default: `http://127.0.0.1:8001`                                                              |
 | `OCR_API_KEY`       | The same value as `API_KEY` in `backend/.env`. Needed only when the backend has one                                   |
 | `OCR_ALLOWED_HOSTS` | Other names under which this app is opened, for example `tower.example.com,192.168.1.20`. Default: only this computer |
 

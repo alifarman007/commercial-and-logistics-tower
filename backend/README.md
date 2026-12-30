@@ -24,7 +24,7 @@ uv run python scripts/check_azure.py             # tests the key with two small 
 uv run python scripts/dev.py                     # starts PostgreSQL, the API and the worker
 ```
 
-Open <http://127.0.0.1:8000/docs> to try every endpoint in the browser.
+Open <http://127.0.0.1:8001/docs> to try every endpoint in the browser.
 
 After a reboot, `scripts/dev.py` is enough. If you already have a PostgreSQL server, skip
 `local_postgres.py`, set `DATABASE_URL`, and run `uv run alembic upgrade head`.

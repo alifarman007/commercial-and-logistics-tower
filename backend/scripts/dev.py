@@ -1,6 +1,6 @@
 """Start everything with one command: PostgreSQL, database migrations, API and worker.
 
-uv run python scripts/dev.py [--host 127.0.0.1] [--port 8000] [--reload]
+uv run python scripts/dev.py [--host 127.0.0.1] [--port 8001] [--reload]
 """
 
 import argparse
@@ -23,7 +23,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to allow other computers")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--reload", action="store_true", help="restart when the code changes")
     options = parser.parse_args()
 

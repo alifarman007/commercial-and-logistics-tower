@@ -84,7 +84,7 @@ cd frontend
 npm run dev
 ```
 
-Now open <http://localhost:3000>. The API documentation is at <http://127.0.0.1:8000/docs>.
+Now open <http://localhost:3000>. The API documentation is at <http://127.0.0.1:8001/docs>.
 
 To stop, press `Ctrl+C` in each terminal. The database keeps running in the background. To stop it too, run
 this in `backend`:

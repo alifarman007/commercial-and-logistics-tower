@@ -3,7 +3,7 @@ import { SESSION_COOKIE, userOf } from "@/lib/auth";
 
 // The browser never talks to the OCR service itself. This server passes the requests on, so the
 // key stays here and the service can run on any computer.
-const service = (process.env.OCR_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const service = (process.env.OCR_API_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
 const key = process.env.OCR_API_KEY;
 
 const known = /^(health|upload-rules|documents(\/[\w-]+)*)$/;
