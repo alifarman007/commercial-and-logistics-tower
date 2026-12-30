@@ -124,8 +124,6 @@ The server binds to `0.0.0.0:443`. Windows Firewall must allow inbound TCP 443. 
 and self-signed, so browsers may show a certificate warning. Ensure another process, such as Caddy, is not
 already using port 443 before starting the portal.
 
-The Docker deployment files remain available for a future container-based deployment.
-
 ## Pipeline architecture
 
 ```mermaid
