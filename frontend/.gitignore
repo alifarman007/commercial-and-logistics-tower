@@ -27,3 +27,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# People who may sign in, with their passwords
+auth.local.json

@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isOpen, navItems } from "@/data/navigation";
+import { isOpen, navItemsFor } from "@/data/navigation";
 import { cx } from "@/lib/cx";
 import { Brand } from "./brand";
 import { ProfileMenu } from "./profile-menu";
 import { Separator } from "./separator";
 import { ThemeSwitch } from "./theme-switch";
+import { useUser } from "./user";
 import { WorkforceControls } from "./workforce-controls";
 
 /** Floating menu on the left, from 1040px wide. Smaller screens get the dock instead. */
 export function Sidebar() {
   const pathname = usePathname();
+  const navItems = navItemsFor(useUser().role);
   const open = navItems.findIndex((item) => isOpen(item.href, pathname));
 
   return (

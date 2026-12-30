@@ -1,0 +1,7 @@
+{
+  "secret": "",
+  "users": [
+    { "email": "admin@example.com", "password": "", "name": "Admin", "role": "admin" },
+    { "email": "person@example.com", "password": "", "name": "First Last", "role": "member" }
+  ]
+}

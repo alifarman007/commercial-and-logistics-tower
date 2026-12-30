@@ -60,7 +60,11 @@ uv run python scripts/local_postgres.py setup
 ```powershell
 cd ../frontend
 npm install
+copy auth.example.json auth.local.json
 ```
+
+Open `frontend/auth.local.json` and fill in the secret and the people who may sign in. See
+"Sign-in" in [frontend/README.md](frontend/README.md).
 
 ## Run
 
@@ -98,7 +102,7 @@ uv run python scripts/local_postgres.py stop
 | A change in `.env` has no effect | Restart the backend. |
 | Port 5432 is already used by another PostgreSQL | Change the port in `DATABASE_URL` in `backend/.env`, then run the database setup again. |
 
-The app has no login yet, so use it only on your own computer for now.
+Everybody signs in with an email and a password. Admins see every tab, the others see Home and OCR AI Agent.
 
 ## More details
 

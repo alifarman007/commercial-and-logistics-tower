@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, userOf } from "@/lib/auth";
 
 // The browser never talks to the OCR service itself. This server passes the requests on, so the
 // key stays here and the service can run on any computer.
@@ -15,8 +16,7 @@ const returned = [
   "x-content-type-options",
 ];
 
-// There is no login yet. Until somebody allows other names, only the computer that runs this app can
-// open documents. This also stops websites that give this computer a name of their own.
+// Until somebody allows other names, documents open only under the address localhost. This also stops websites that give this computer a name of their own.
 const allowed = (process.env.OCR_ALLOWED_HOSTS ?? "").toLowerCase().split(/[\s,]+/);
 const names = new Set(["localhost", "127.0.0.1", "[::1]", ...allowed.filter(Boolean)]);
 
@@ -49,6 +49,9 @@ function isOwnPage(request: NextRequest) {
 async function pass(request: NextRequest, { params }: RouteContext<"/api/ocr/[...path]">) {
   const path = (await params).path.join("/");
   if (!known.test(path)) return refuse(404, "not_found", "This address does not exist.");
+  if (!userOf(request.cookies.get(SESSION_COOKIE)?.value)) {
+    return refuse(401, "signed_out", "You are signed out. Please reload the page and sign in.");
+  }
   const stranger = namesOf(request).find((name) => !names.has(name));
   if (stranger !== undefined) {
     return refuse(

@@ -20,6 +20,16 @@ npm run dev        # http://localhost:3000
 | `npm run format`                 | Prettier, also sorts the Tailwind classes            |
 | `npm run check`                  | Lint, types and build together. Run it before a push |
 
+## Sign-in
+
+Every page needs a sign-in. There is no sign-up: the people are in `auth.local.json`, which git ignores. On a new computer copy `auth.example.json` to `auth.local.json` and fill it in. Without that file nobody can sign in.
+
+- `secret` signs the sessions. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+- `role` is `admin` (sees every tab) or `member` (sees Home and OCR AI Agent). Which tabs a member sees is `OPEN_TO_ALL` in `src/lib/access.ts`.
+- Changes in the file count at once. A new password or a removed person ends the sessions of that person. A session lasts seven days.
+- `src/proxy.ts` guards the pages. API routes check the session themselves, see `src/app/api/ocr`.
+- The passwords are stored as plain text and wrong tries are not limited. Use long random passwords and HTTPS before the app can be reached from outside the office network.
+
 ## OCR AI Agent
 
 Start the backend first (see `../backend/README.md`), then this app:
@@ -39,7 +49,7 @@ With both on one computer nothing has to be set. Otherwise copy `.env.example` t
 
 - The browser only talks to `/api/ocr/...` of this app. `src/app/api/ocr/[...path]/route.ts` passes the requests on and adds the key, so the key never reaches the browser.
 - Under Fields, people tick one or many fields, also on several pages, and copy or send them together. Send passes them to the backend, which delivers them as JSON to `SEND_FIELDS_URL` (see "Sending fields" in `../backend/README.md`).
-- This app has no login yet. Whoever can open it can read, upload and delete documents and send their fields, and every upload costs money at Azure. So the OCR AI Agent answers only when the app is opened as `localhost`. Other names have to be added to `OCR_ALLOWED_HOSTS`. That is no replacement for a login: `npm run dev` and `npm start` can be reached from the whole network, and a program can send any name. Put a login in front of the app before you use it in a network.
+- Everybody who can sign in can read, upload and delete all documents and send their fields, and every upload costs money at Azure. The OCR AI Agent also answers only when the app is opened as `localhost`. Other names, for example the address of this computer in the network, have to be added to `OCR_ALLOWED_HOSTS`.
 - `page-view.tsx` draws a page with the same rules as `backend/app/export/html.py`. Change both together.
 
 ## Stack
@@ -64,6 +74,7 @@ src/
 │   └── ui/                 small shared parts: title, button, container icon, live dot
 ├── features/               the content of each page
 │   ├── home/               the crane
+│   ├── login/              the sign-in form
 │   ├── ocr/                upload, the document beside its result, fields to copy and send, and the sample scan
 │   ├── work-items/
 │   ├── virtual-staff/
@@ -82,6 +93,7 @@ src/
 | Colours                           | `globals.css`: `@theme` is the dark theme, `[data-theme="light"]` the light one |
 | Theme that people see first       | `DEFAULT_THEME` in `src/lib/theme-key.ts`                                       |
 | Stages and sample files           | `src/data/files.ts`                                                             |
+| Tabs that everybody sees          | `OPEN_TO_ALL` in `src/lib/access.ts`                                            |
 | Menu items and badges             | `src/data/navigation.ts`                                                        |
 | A task, flow or its wording       | `src/data/tasks.ts`                                                             |
 | What an agent does                | `src/data/agents.ts`                                                            |

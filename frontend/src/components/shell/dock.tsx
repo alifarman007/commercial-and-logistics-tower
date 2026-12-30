@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
-import { isOpen, navItems } from "@/data/navigation";
+import { isOpen, navItemsFor } from "@/data/navigation";
 import { cx } from "@/lib/cx";
+import { useUser } from "./user";
 
 /** Menu at the bottom of phones and tablets. On phones only the open page shows its name. */
 export function Dock() {
   const pathname = usePathname();
+  const navItems = navItemsFor(useUser().role);
   const nav = useRef<HTMLElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
 

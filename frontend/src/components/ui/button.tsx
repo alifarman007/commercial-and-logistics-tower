@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { cx } from "@/lib/cx";
 
 const looks = {
+  accent: "bg-cyan text-on-cyan hover:bg-cyan-light",
   outline: "text-ink inset-ring-[1.5px] inset-ring-edge hover:text-cyan hover:inset-ring-cyan",
   // The next two sit on the cyan "Fix it" card.
   dark: "bg-on-cyan text-cyan hover:opacity-90 focus-visible:outline-on-cyan",

@@ -8,12 +8,13 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import type { Route } from "next";
+import { isWithin, mayOpen, type Role } from "@/lib/access";
 import { agents } from "./agents";
 import { tasks } from "./tasks";
 
 export type NavItem = { href: Route; label: string; icon: Icon; badge?: string };
 
-export const navItems: NavItem[] = [
+const navItems: NavItem[] = [
   { href: "/", label: "Home", icon: SquaresFourIcon },
   { href: "/ocr-ai-agent", label: "OCR AI Agent", icon: ScanIcon },
   { href: "/work-items", label: "Work items", icon: ListChecksIcon, badge: String(tasks.length) },
@@ -27,5 +28,7 @@ export const navItems: NavItem[] = [
   { href: "/process-flows", label: "Process flows", icon: FlowArrowIcon },
 ];
 
-export const isOpen = (href: string, pathname: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+/** The tabs this person may see. Who sees what is in lib/access.ts. */
+export const navItemsFor = (role: Role) => navItems.filter(({ href }) => mayOpen(role, href));
+
+export const isOpen = isWithin;
