@@ -104,6 +104,60 @@ uv run python scripts/local_postgres.py stop
 
 Everybody signs in with an email and a password. Admins see every tab, the others see Home and OCR AI Agent.
 
+## Deploy normally on the office network
+
+The production frontend runs as a Next.js process on HTTPS port 443 and is reachable from the office network at:
+
+```text
+https://172.24.0.20/
+```
+
+From the `frontend` folder, build and start it with:
+
+```powershell
+npm ci
+npm run build
+node server-https.mjs
+```
+
+The server binds to `0.0.0.0:443`. Windows Firewall must allow inbound TCP 443. The HTTPS certificate is local
+and self-signed, so browsers may show a certificate warning. Ensure another process, such as Caddy, is not
+already using port 443 before starting the portal.
+
+The Docker deployment files remain available for a future container-based deployment.
+
+## Pipeline architecture
+
+```mermaid
+flowchart LR
+    U[Office users] -->|HTTPS :443| F[Next.js frontend]
+    F -->|Same-origin /api/ocr proxy| A[FastAPI API]
+    A -->|Create job| Q[(PostgreSQL job queue)]
+    A -->|Store upload| S[(Persistent document storage)]
+    W[Background OCR worker] -->|Claim and process jobs| Q
+    W -->|Read/write files| S
+    W -->|Digital extraction| D[PDF / Office / Spreadsheet parsers]
+    W -->|Scans and photos| V[Azure Foundry vision model]
+    D --> R[Layout assembly and results]
+    V --> R
+    R -->|Status and page data| Q
+    F -->|Poll status and render pages| A
+```
+
+### Request and processing flow
+
+1. A user opens `https://172.24.0.20/` and uploads a document through the Next.js frontend.
+2. Next.js forwards OCR requests to the FastAPI service without exposing internal service details to the browser.
+3. FastAPI stores the original file, creates a database job, and immediately returns a document ID.
+4. The background worker claims queued jobs and selects the appropriate extraction pipeline.
+5. Digital files are parsed locally. Scans and photos are sent to Azure Foundry for OCR and layout analysis.
+6. Extracted pages, layout data, text, fields, and processing status are persisted.
+7. The frontend polls the document status and renders pages as soon as they become available.
+
+PostgreSQL stores job metadata and processing state. Persistent storage contains uploaded files and generated page
+assets. The frontend is the only component exposed on the office network; the API, worker, database, and storage
+remain internal to the host deployment.
+
 ## More details
 
 - [backend/README.md](backend/README.md): settings, API, costs, tests

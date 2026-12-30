@@ -1,0 +1,12 @@
+.git
+.env
+backend/.env
+backend/.local
+backend/storage
+backend/.venv
+backend/__pycache__
+backend/tests
+frontend/node_modules
+frontend/.next
+frontend/.env*
+*.pyc
